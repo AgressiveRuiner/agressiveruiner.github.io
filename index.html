@@ -3,101 +3,155 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F2F2F7">
-<title>DMX Pro Master v9 by SoloSiden</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DMX Pro">
+<meta name="format-detection" content="telephone=no">
+<title>DMX Pro Master v11 by SoloSiden</title>
+<!-- async: без интернета (подвал, площадка) приложение не ждёт telegram.org и стартует сразу -->
+<script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
   --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30;
   --bg:#F2F2F7; --card:#FFFFFF; --text:#000000; --gray:#8E8E93;
   --fill:rgba(118,118,128,.14); --sep:rgba(60,60,67,.14); --input:#FFFFFF;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  --gl:max(16px,var(--safe-l)); --gr:max(16px,var(--safe-r));
+  color-scheme:light;
 }
 :root[data-theme="dark"]{
   --bg:#000000; --card:#1C1C1E; --text:#FFFFFF; --gray:#98989F;
   --fill:rgba(118,118,128,.24); --sep:rgba(84,84,88,.55); --input:#2C2C2E;
+  color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{
-  margin:0; background:var(--bg); color:var(--text);
+  margin:0 auto; max-width:640px; background:var(--bg); color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
-  padding:calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 150px);
+  padding:calc(var(--safe-t) + 12px) var(--gr) calc(var(--safe-b) + 150px) var(--gl);
   -webkit-user-select:none; user-select:none; touch-action:manipulation;
   overscroll-behavior-y:none;
 }
 body.locked{overflow:hidden}
-input,select,button,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
-button{cursor:pointer;border:none;background:none;color:inherit;padding:0;touch-action:manipulation}
+input,select,button,textarea{font-family:inherit}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+button{cursor:pointer;border:none;background:none;color:inherit;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button:active{opacity:.6}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input:focus-visible{outline-offset:-2px}
+
+#toast{position:fixed;left:var(--gl);right:var(--gr);max-width:608px;margin:0 auto;bottom:calc(var(--safe-b) + 92px);z-index:2000;display:none;align-items:center;justify-content:space-between;gap:12px;
+  background:#2C2C2E;color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#toast.show{display:flex;animation:up .2s ease-out}
+#toast button{color:#5AC8FA;font-weight:700;font-size:15px;padding:8px 4px;min-height:36px}
 
 .top{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 6px}
 .top h1{font-size:28px;letter-spacing:-.8px;margin:0}
 .icon-btn{width:44px;height:44px;border-radius:12px;font-size:20px;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}
-.icon-btn.sm{width:40px;height:40px;font-size:18px}
+.icon-btn.sm{width:44px;height:44px;font-size:18px;margin:-4px -4px -4px 0}
 
-.cat{font-size:12px;font-weight:800;color:var(--gray);margin:24px 6px 8px;text-transform:uppercase;letter-spacing:.3px}
-.card{background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+/* поиск + фильтр */
+.toolbar{display:flex;gap:8px;align-items:center;margin:10px 0 0}
+.search{flex:1;min-width:0;height:40px;border:none;border-radius:12px;color:var(--text);font-size:16px;padding:0 12px 0 36px;outline:none;-webkit-appearance:none;appearance:none;
+  background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%238E8E93' stroke-width='1.8'/%3E%3Cpath d='M11 11l3.5 3.5' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 12px center / 16px 16px}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:12px;background:var(--fill);color:var(--blue);font-weight:600;font-size:15px;white-space:nowrap}
+.chip.on{background:var(--blue);color:#fff}
+
+.cat{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;font-size:12px;font-weight:800;color:var(--gray);margin:14px 0 4px;padding:8px 6px;text-transform:uppercase;letter-spacing:.3px}
+.cat .chev{display:inline-block;font-size:11px;transition:transform .15s}
+.cat.closed .chev{transform:rotate(-90deg)}
+.cat .cat-n{margin-left:auto;background:var(--blue);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-variant-numeric:tabular-nums}
+.cat .cat-n:empty{display:none}
+.card{background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:box-shadow .15s}
+.card.on{box-shadow:0 2px 8px rgba(0,0,0,.06),inset 4px 0 0 var(--blue)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row .info{min-width:0}
 .card .name{font-weight:600;font-size:17px;overflow-wrap:anywhere}
-.card .meta{font-size:13px;color:var(--gray);margin-top:2px}
+.card .meta{font-size:13px;color:var(--gray);margin-top:2px;font-variant-numeric:tabular-nums}
+.card .meta b{color:var(--blue);font-weight:600}
 .card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.mode-select{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:12px;border:none;background:var(--fill);color:var(--blue);font-size:16px;font-weight:600;-webkit-appearance:none;appearance:none}
+.mode-select{flex:1;min-width:0;height:44px;padding:0 34px 0 12px;border-radius:12px;border:none;color:var(--blue);font-size:16px;font-weight:600;-webkit-appearance:none;appearance:none;
+  background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23007AFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px}
 .mode-single{flex:1;color:var(--blue);font-weight:600;font-size:16px;padding-left:2px}
 .stepper{display:flex;align-items:center;background:var(--fill);border-radius:12px;flex:none}
 .step-btn{color:var(--blue);font-size:28px;width:46px;height:44px;font-weight:500;line-height:1}
-.qty-input{width:54px;height:44px;border:none;background:transparent;text-align:center;color:var(--text);font-size:20px;font-weight:700;outline:none;padding:0;-moz-appearance:textfield}
+.qty-input{width:54px;height:44px;border:none;background:transparent;text-align:center;color:var(--text);font-size:20px;font-weight:700;outline:none;padding:0;-moz-appearance:textfield;font-variant-numeric:tabular-nums}
 .qty-input::-webkit-outer-spin-button,.qty-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qty-input:focus{background:rgba(0,122,255,.14);border-radius:8px}
 
 .add-btn{display:block;width:100%;margin:18px 0 0;padding:15px;border-radius:14px;background:var(--card);color:var(--blue);font-weight:700;font-size:16px;border:1.5px dashed var(--sep)}
 .empty{text-align:center;color:var(--gray);padding:40px 10px}
+.hint{color:var(--gray);font-size:14px;line-height:1.4;text-align:center;padding:22px 16px 0}
 
-.u-head{display:flex;justify-content:space-between;font-weight:800;color:var(--blue);margin:26px 2px 6px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}
+.summary div{background:var(--card);border-radius:14px;padding:10px 6px;text-align:center}
+.summary b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.summary span{font-size:11px;color:var(--gray);text-transform:uppercase;font-weight:700}
+.u-head{display:flex;justify-content:space-between;font-weight:800;color:var(--blue);margin:26px 2px 6px;font-variant-numeric:tabular-nums}
 .p-bar{height:8px;background:var(--fill);border-radius:4px;margin:0 0 12px;overflow:hidden}
 .p-bar-fill{height:100%;transition:width .3s}
 .plist{background:var(--card);border-radius:14px;overflow:hidden}
 .prow{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--sep)}
 .prow:last-child{border-bottom:none}
+.prow .paddr{font-variant-numeric:tabular-nums;white-space:nowrap}
 .prow .paddr b{color:var(--blue);font-size:17px}
 .prow .paddr small{color:var(--gray);margin-left:6px;font-size:12px}
 .note{background:rgba(255,149,0,.15);color:var(--orange);padding:12px 14px;border-radius:12px;font-size:13px;font-weight:600;margin-top:18px}
-.link-red{display:block;text-align:center;margin:30px auto 10px;color:var(--red);font-weight:600;font-size:15px;padding:10px}
+.link-red{display:block;text-align:center;margin:30px auto 10px;color:var(--red);font-weight:600;font-size:15px;padding:12px}
 
-.fab-group{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 16px);display:none;gap:12px;z-index:50}
-.fab-btn{flex:1;padding:18px;border-radius:18px;font-weight:700;color:#fff;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.fab-group{position:fixed;left:var(--gl);right:var(--gr);max-width:608px;margin:0 auto;bottom:calc(var(--safe-b) + 16px);display:none;gap:12px;z-index:50}
+.fab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 10px;border-radius:18px;font-weight:700;color:#fff;font-size:16px;line-height:1.15;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.fab-s{font-size:12px;font-weight:600;opacity:.92;font-variant-numeric:tabular-nums}
+body.typing .fab-group{display:none!important}
 
 /* layers */
 .layer{position:fixed;inset:0;z-index:1000;display:none}
 .layer.open{display:block}
 .layer.full{background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding:calc(var(--safe-t) + 12px) 20px calc(var(--safe-b) + 24px)}
-.layer.sheet-wrap{background:rgba(0,0,0,.45)}
+  padding:calc(var(--safe-t) + 12px) var(--gr) calc(var(--safe-b) + 24px) var(--gl)}
+.layer.full .inner{max-width:640px;margin:0 auto}
+.layer.sheet-wrap{background:rgba(0,0,0,.45);bottom:auto;height:var(--vvh,100%);top:var(--vvt,0px)}
 .layer.sheet-wrap.open{display:flex;align-items:flex-end}
-.sheet{width:100%;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  background:var(--bg);border-radius:22px 22px 0 0;padding:16px 16px calc(var(--safe-b) + 20px);animation:up .25s ease-out}
+.sheet{width:100%;max-width:640px;margin:0 auto;max-height:88vh;max-height:min(88dvh,100%);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  background:var(--bg);border-radius:22px 22px 0 0;padding:6px max(16px,var(--safe-r)) calc(var(--safe-b) + 20px) max(16px,var(--safe-l));animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{height:20px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.grab::before{content:"";width:38px;height:5px;border-radius:3px;background:var(--gray);opacity:.5}
 .bar{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 .bar .t{font-weight:700;font-size:17px}
-.link{color:var(--blue);font-weight:600;font-size:17px;padding:10px 4px}
+.link{color:var(--blue);font-weight:600;font-size:17px;padding:10px 4px;min-height:44px}
 .link.bold{font-weight:700}
+.h-big{margin:8px 0 0;letter-spacing:-.8px}
 
 .field{margin-top:14px}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;margin:0 6px 6px}
-.field input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:none;background:var(--input);color:var(--text);font-size:16px;outline:none}
+.field input,.field textarea{width:100%;border-radius:12px;border:none;background:var(--input);color:var(--text);font-size:16px;outline:none}
+.field input{height:48px;padding:0 14px}
+.field textarea{min-height:150px;padding:12px 14px;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;line-height:1.35}
 .field small{display:block;color:var(--gray);font-size:12px;margin:6px 6px 0}
+.cat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cat-chips button{height:34px;padding:0 12px;border-radius:10px;background:var(--fill);color:var(--blue);font-weight:600;font-size:14px}
+.cat-chips button.on{background:var(--blue);color:#fff}
 .err{color:var(--red);font-size:13px;font-weight:600;margin:12px 6px 0;min-height:16px}
 .btn{display:block;width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:17px;margin-top:12px;text-align:center}
 .btn.primary{background:var(--blue);color:#fff}
+.btn.primary:disabled{background:var(--fill);color:var(--gray)}
 .btn.danger{background:rgba(255,59,48,.14);color:var(--red)}
 .btn.armed{background:var(--red);color:#fff}
 .btn.plain{background:var(--card);color:var(--text)}
+.ver{text-align:center;color:var(--gray);font-size:12px;margin-top:18px}
 
 /* power */
 .pwr-box{padding:28px;border-radius:24px;text-align:center;color:#fff;margin:16px 0 18px}
 .pwr-green{background:linear-gradient(135deg,#34C759,#248A3D)}
 .pwr-orange{background:linear-gradient(135deg,#FF9500,#C97600)}
 .pwr-red{background:linear-gradient(135deg,#FF3B30,#AF2922)}
-.pwr-kw{font-size:52px;font-weight:900;letter-spacing:-1px}
+.pwr-kw{font-size:52px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .pwr-a{font-weight:700;opacity:.92;margin-top:4px}
 .info-card{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px}
 .brk{display:flex;justify-content:space-between;padding:6px 0;font-size:15px;gap:10px}
@@ -107,18 +161,33 @@ button:active{opacity:.6}
 .addr-wrap{text-align:center;margin-top:6px}
 .badge{background:var(--blue);color:#fff;padding:6px 16px;border-radius:10px;font-weight:800;display:inline-block;margin-bottom:12px}
 #c-name{font-weight:700;color:var(--gray);margin-bottom:2px;text-transform:uppercase;font-size:12px;min-height:15px}
-#c-addr{font-size:clamp(90px,32vw,130px);font-weight:900;color:var(--blue);line-height:1;letter-spacing:-5px}
+#c-addr{font-size:clamp(90px,32vw,130px);font-weight:900;color:var(--blue);line-height:1;letter-spacing:-5px;font-variant-numeric:tabular-nums}
 #c-range{color:var(--gray);font-size:14px;font-weight:600;min-height:18px;margin-top:4px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
-.addr-btn{background:var(--card);padding:14px 8px;border-radius:14px;text-align:center;min-height:64px}
+.a-prog{margin-top:18px}
+.a-prog .p-bar{margin:0 0 6px}
+#a-count{color:var(--gray);font-size:13px;font-weight:600;min-height:16px}
+.next-btn{margin-top:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.addr-btn{background:var(--card);padding:14px 8px;border-radius:14px;text-align:center;min-height:72px}
 .addr-btn b{font-size:15px;overflow-wrap:anywhere}
-.addr-btn .last{color:var(--green);font-size:12px;font-weight:800;display:block;margin-top:4px}
-.addr-btn:disabled{opacity:.25}
+.addr-btn .cnt{display:block;color:var(--gray);font-size:12px;font-weight:600;margin-top:2px}
+.addr-btn .last{color:var(--green);font-size:12px;font-weight:800;display:block;margin-top:2px}
+.addr-btn:disabled{opacity:.3}
 .hist{margin-top:24px;text-align:left;background:var(--fill);border-radius:16px;padding:16px}
 .hist small{font-weight:800;color:var(--blue);text-transform:uppercase}
 .hrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--sep);font-size:14px}
 .hrow:last-child{border-bottom:none}
-.hrow b{color:var(--blue)}
+.hrow b{color:var(--blue);font-variant-numeric:tabular-nums}
+
+[hidden]{display:none!important}
+.prof-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:2px 4px 0;padding:7px 12px;border-radius:10px;background:var(--fill);color:var(--blue);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-row{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:12px 14px;border-bottom:1px solid var(--sep);text-align:left;font-size:17px}
+.pf-row:last-child{border-bottom:none}
+.pf-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pf-c{color:var(--gray);font-size:13px}
+.pf-ok{color:var(--blue);font-weight:800;width:18px;text-align:right}
+.who{color:var(--gray);font-size:13px;margin:6px 6px 10px;min-height:16px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -128,75 +197,144 @@ button:active{opacity:.6}
   <button class="icon-btn" data-act="settings" aria-label="Настройки">⚙︎</button>
 </header>
 
+<button class="prof-chip" id="prof-chip" data-act="openProfiles" aria-label="Профили">👤 <span id="prof-name"></span><span id="prof-cloud"></span> ▾</button>
+
+<div class="toolbar">
+  <input id="q" class="search" type="search" placeholder="Поиск прибора" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Поиск прибора">
+  <button class="chip" id="chip-used" data-act="toggleUsed" aria-pressed="false">Выбранные</button>
+</div>
+
 <div id="fixture-list"></div>
 <button class="add-btn" data-act="add">＋ Новый прибор</button>
 <div id="result-area"></div>
 
+<div id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-btn" data-act="toastAction"></button></div>
+
 <div class="fab-group" id="fabs">
-  <button class="fab-btn" style="background:var(--orange)" data-act="openPwr">⚡ POWER</button>
-  <button class="fab-btn" style="background:var(--blue)" data-act="openAddr">📍 ADDR</button>
+  <button class="fab-btn" style="background:var(--orange)" data-act="openPwr"><span>⚡ POWER</span><span class="fab-s" id="fab-pwr"></span></button>
+  <button class="fab-btn" style="background:var(--blue)" data-act="openAddr"><span>📍 ADDR</span><span class="fab-s" id="fab-addr"></span></button>
 </div>
 
 <!-- Нагрузка -->
-<div class="layer full" id="layer-pwr">
-  <div class="bar"><span></span><button class="link bold" data-act="close" data-layer="pwr">Закрыть</button></div>
-  <h1 style="margin:8px 0 0;letter-spacing:-.8px">Нагрузка</h1>
-  <div id="pwr-card" class="pwr-box pwr-green">
-    <div class="pwr-kw" id="pwr-kw">0 кВт</div>
-    <div class="pwr-a" id="pwr-a">0 А</div>
+<div class="layer full" id="layer-pwr" role="dialog" aria-modal="true" aria-label="Нагрузка">
+  <div class="inner">
+    <div class="bar"><span></span><button class="link bold" data-act="close" data-layer="pwr">Закрыть</button></div>
+    <h1 class="h-big">Нагрузка</h1>
+    <div id="pwr-card" class="pwr-box pwr-green">
+      <div class="pwr-kw" id="pwr-kw">0 кВт</div>
+      <div class="pwr-a" id="pwr-a">0 А</div>
+    </div>
+    <div id="pwr-recs"></div>
   </div>
-  <div id="pwr-recs"></div>
 </div>
 
 <!-- Адресация -->
-<div class="layer full" id="layer-addr">
-  <div class="bar">
-    <button class="link" data-act="undo">↩︎ Отменить</button>
-    <button class="link bold" data-act="close" data-layer="addr">Готово</button>
-  </div>
-  <div class="addr-wrap">
-    <div id="uni-info-box"></div>
-    <div id="c-name">ВЫБОР</div>
-    <div id="c-addr">---</div>
-    <div id="c-range"></div>
-    <div class="grid" id="c-btns"></div>
-    <div class="hist">
-      <small>История (Last 5):</small>
-      <div id="history-content" style="margin-top:8px"></div>
+<div class="layer full" id="layer-addr" role="dialog" aria-modal="true" aria-label="Адресация">
+  <div class="inner">
+    <div class="bar">
+      <button class="link" data-act="undo">↩︎ Отменить</button>
+      <button class="link bold" data-act="close" data-layer="addr">Готово</button>
     </div>
-    <button class="link-red" data-act="resetProgress">Сбросить прогресс</button>
+    <div class="addr-wrap">
+      <div id="uni-info-box"></div>
+      <div id="c-name">ВЫБОР</div>
+      <div id="c-addr" aria-live="polite">---</div>
+      <div id="c-range"></div>
+      <div class="a-prog">
+        <div class="p-bar"><div class="p-bar-fill" id="a-bar" style="width:0;background:var(--green)"></div></div>
+        <div id="a-count"></div>
+      </div>
+      <button class="btn primary next-btn" id="a-next" data-act="pickNext">Далее</button>
+      <div class="grid" id="c-btns"></div>
+      <div class="hist">
+        <small>История (Last 5):</small>
+        <div id="history-content" style="margin-top:8px"></div>
+      </div>
+      <button class="link-red" data-act="resetProgress">Сбросить прогресс</button>
+    </div>
   </div>
 </div>
 
 <!-- Редактор прибора -->
-<div class="layer sheet-wrap" id="layer-edit">
+<div class="layer sheet-wrap" id="layer-edit" role="dialog" aria-modal="true" aria-label="Прибор">
   <div class="sheet">
+    <div class="grab"></div>
     <div class="bar">
       <button class="link" data-act="close" data-layer="edit">Отмена</button>
       <span class="t" id="e-title">Новый прибор</span>
       <button class="link bold" data-act="saveFixture">Сохранить</button>
     </div>
-    <div class="field"><label for="e-name">Название</label><input id="e-name" type="text" maxlength="40" autocomplete="off" autocapitalize="words"></div>
-    <div class="field"><label for="e-cat">Категория</label><input id="e-cat" type="text" maxlength="24" list="cat-list" autocomplete="off" placeholder="Spots, Washes, Other…"><datalist id="cat-list"></datalist></div>
+    <div class="field"><label for="e-name">Название</label><input id="e-name" type="text" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
+    <div class="field"><label for="e-cat">Категория</label><input id="e-cat" type="text" maxlength="24" list="cat-list" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Spots, Washes, Other…"><datalist id="cat-list"></datalist><div class="cat-chips" id="e-chips"></div></div>
     <div class="field"><label for="e-w">Мощность, Вт</label><input id="e-w" type="number" inputmode="numeric" min="0" max="100000" placeholder="750"></div>
-    <div class="field"><label for="e-modes">Режимы (каналы)</label><input id="e-modes" type="text" inputmode="text" autocomplete="off" placeholder="35, 21"><small>Через запятую. Каждое число — количество каналов (1–512).</small></div>
+    <div class="field"><label for="e-modes">Режимы (каналы)</label><input id="e-modes" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="35, 21"><small>Через запятую. Каждое число — количество каналов (1–512).</small></div>
     <div class="err" id="e-err"></div>
+    <button class="btn plain" id="e-dup" data-act="duplicateFixture">Дублировать прибор</button>
     <button class="btn danger" id="e-del" data-act="deleteFixture">Удалить прибор</button>
   </div>
 </div>
 
 <!-- Настройки -->
-<div class="layer sheet-wrap" id="layer-settings">
+<div class="layer sheet-wrap" id="layer-settings" role="dialog" aria-modal="true" aria-label="Настройки">
   <div class="sheet">
+    <div class="grab"></div>
     <div class="bar">
       <span></span><span class="t">Настройки</span>
       <button class="link bold" data-act="saveSettings">Готово</button>
     </div>
-    <div class="field"><label for="s-uni">Начальный Universe</label><input id="s-uni" type="number" inputmode="numeric" min="1" max="999"></div>
-    <div class="field"><label for="s-addr">Начальный адрес</label><input id="s-addr" type="number" inputmode="numeric" min="1" max="512"></div>
+    <div class="field"><label for="s-uni">Начальный Universe</label><input id="s-uni" type="number" inputmode="numeric" min="1" max="999" enterkeyhint="next"></div>
+    <div class="field"><label for="s-addr">Начальный адрес</label><input id="s-addr" type="number" inputmode="numeric" min="1" max="512" enterkeyhint="done"></div>
     <div class="err" id="s-err"></div>
     <button class="btn plain" data-act="resetQty">Обнулить все количества</button>
+    <button class="btn plain" data-act="openBackup">Поделиться / загрузить профиль…</button>
     <button class="btn danger" id="s-reset" data-act="resetLib">Сбросить библиотеку приборов</button>
+    <div class="ver">DMX Pro Master v11 · SoloSiden</div>
+  </div>
+</div>
+
+<!-- Профили -->
+<div class="layer sheet-wrap" id="layer-profiles" role="dialog" aria-modal="true" aria-label="Профили">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="bar">
+      <span></span><span class="t">Профили</span>
+      <button class="link bold" data-act="close" data-layer="profiles">Готово</button>
+    </div>
+    <div class="who" id="pf-who"></div>
+    <div class="plist" id="pf-list"></div>
+    <div id="pf-form" hidden>
+      <div class="field"><label for="pf-name">Название профиля</label><input id="pf-name" type="text" maxlength="24" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="Например: Иван, Клуб, Выезд"></div>
+      <div id="pf-btns"></div>
+    </div>
+    <div id="pf-actions">
+      <button class="btn plain" data-act="pfNew">＋ Новый профиль</button>
+      <button class="btn plain" data-act="pfRename">Переименовать текущий</button>
+      <button class="btn plain" data-act="openBackup">Поделиться / загрузить профиль…</button>
+      <button class="btn danger" id="pf-del" data-act="pfDelete">Удалить текущий профиль</button>
+    </div>
+    <div class="ver" id="pf-sync"></div>
+  </div>
+</div>
+
+<!-- Поделиться / загрузить профиль -->
+<div class="layer sheet-wrap" id="layer-backup" role="dialog" aria-modal="true" aria-label="Поделиться профилем">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="bar">
+      <span></span><span class="t">Код профиля</span>
+      <button class="link bold" data-act="close" data-layer="backup">Закрыть</button>
+    </div>
+    <div class="field">
+      <label for="b-text">Код текущего профиля</label>
+      <textarea id="b-text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>
+      <small>Скопируйте код и отправьте человеку в чат. Он вставит его сюда и нажмёт «Загрузить как новый профиль». Приборы и мощности переедут, количества — нет.</small>
+    </div>
+    <div class="err" id="b-err"></div>
+    <button class="btn plain" data-act="copyBackup">📋 Скопировать код</button>
+    <button class="btn plain" id="b-share" data-act="shareBackup" hidden>Поделиться…</button>
+    <button class="btn plain" data-act="pasteBackup">Вставить из буфера</button>
+    <button class="btn primary" data-act="importNew">Загрузить как новый профиль</button>
+    <button class="btn plain" data-act="importBackup">Заменить текущий профиль</button>
   </div>
 </div>
 
@@ -205,28 +343,50 @@ button:active{opacity:.6}
 'use strict';
 
 /* ---------- Telegram / платформа ---------- */
-const tg = (window.Telegram && window.Telegram.WebApp) || null;
+let tg = null, inTg = false;
 const $ = id => document.getElementById(id);
+const rootEl = document.documentElement;
 
 function applyTheme() {
   let dark;
-  if (tg && tg.colorScheme) dark = tg.colorScheme === 'dark';
+  // вне Telegram объект WebApp всегда говорит "light" — там смотрим на тему системы
+  if (inTg && tg.colorScheme) dark = tg.colorScheme === 'dark';
   else dark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  rootEl.dataset.theme = dark ? 'dark' : 'light';
   const bg = dark ? '#000000' : '#F2F2F7';
-  try { if (tg) { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } } catch (e) {}
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', bg);
+  if (inTg) {
+    try { tg.setHeaderColor(bg); } catch (e) {}
+    try { tg.setBackgroundColor(bg); } catch (e) {}
+    try { if (tg.setBottomBarColor) tg.setBottomBarColor(bg); } catch (e) {}
+  }
 }
 function haptic(kind) {
   try {
-    if (tg && tg.HapticFeedback) {
-      if (kind === 'select') tg.HapticFeedback.selectionChanged();
-      else tg.HapticFeedback.impactOccurred(kind || 'light');
-    } else if (navigator.vibrate) navigator.vibrate(30);
+    const h = inTg && tg.HapticFeedback;
+    if (h) {
+      if (kind === 'select') h.selectionChanged();
+      else if (kind === 'success' || kind === 'warning' || kind === 'error') h.notificationOccurred(kind);
+      else h.impactOccurred(kind || 'light');
+    } else if (navigator.vibrate) navigator.vibrate(kind === 'error' ? [30, 40, 30] : 20);
   } catch (e) {}
 }
-if (tg) {
-  try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
-  try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
+function initTelegram() {
+  const w = window.Telegram && window.Telegram.WebApp;
+  if (!w || tg) return;
+  tg = w;
+  inTg = !!((tg.platform && tg.platform !== 'unknown') || tg.initData);
+  if (inTg) {
+    try { tg.ready(); tg.expand(); } catch (e) {}
+    try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
+    try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
+    try { if (tg.BackButton) tg.BackButton.onClick(closeTop); } catch (e) {}
+  }
+  applyTheme();
+  syncChrome();
+  updateProfChip();
+  setTimeout(cloudSync, 0);
 }
 applyTheme();
 if (window.matchMedia) {
@@ -239,21 +399,44 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const toInt = v => { const n = parseInt(v, 10); return isNaN(n) ? null : n; };
 
-const KEY = 'dmxpro_v9';
+const PROF_KEY = 'dmxpro_profiles', MAX_PROFILES = 12;
+let KEY = 'dmxpro_v9', AUX_KEY = 'dmxpro_v9_aux';   // ключи не меняем — данные прошлой версии сохраняются
 const store = {
-  mem: null,
-  get() { try { return localStorage.getItem(KEY); } catch (e) { return this.mem; } },
-  set(v) { this.mem = v; try { localStorage.setItem(KEY, v); } catch (e) {} }
+  mem: {},
+  get(k) { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return this.mem[k] == null ? null : this.mem[k]; },
+  set(k, v) { this.mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { delete this.mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
 };
+/* Профиль «main» использует ключи v9, поэтому данные прошлой версии становятся профилем «Основной» без миграции */
+const keysFor = id => id === 'main' ? ['dmxpro_v9', 'dmxpro_v9_aux'] : ['dmxpro_p_' + id, 'dmxpro_p_' + id + '_aux'];
+function loadProf() {
+  let p = null;
+  try { p = JSON.parse(store.get(PROF_KEY) || 'null'); } catch (e) {}
+  if (!p || !Array.isArray(p.list)) p = { active: 'main', list: [], del: [] };
+  p.list = p.list.filter(x => x && typeof x.id === 'string' && /^[\w-]{1,20}$/.test(x.id))
+    .map(x => ({ id: x.id, name: String(x.name || 'Профиль').slice(0, 24), ts: +x.ts || 0 })).slice(0, MAX_PROFILES);
+  if (!p.list.length) p.list = [{ id: 'main', name: 'Основной', ts: 0 }];
+  p.del = Array.isArray(p.del) ? p.del.filter(x => typeof x === 'string').slice(-30) : [];
+  if (!p.list.some(x => x.id === p.active)) p.active = p.list[0].id;
+  // данные v9 уже есть, а метки времени нет — «заявляем» их, чтобы они победили пустую копию на другом устройстве
+  const m = p.list.find(x => x.id === 'main');
+  if (m && !m.ts && store.get(keysFor('main')[0]) !== null) m.ts = Date.now();
+  return p;
+}
+let prof = loadProf();
+[KEY, AUX_KEY] = keysFor(prof.active);
+const curProf = () => prof.list.find(x => x.id === prof.active);
+const saveProfMeta = () => store.set(PROF_KEY, JSON.stringify(prof));
 
 /* ---------- Данные ---------- */
 const DEFAULT_LIB = [
   ['Spots','Scenius Profile',[37],2000], ['Spots','Mythos',[30],750], ['Spots','Raptor',[18],500],
   ['Spots','Sharpy 330',[19],550], ['Spots','Azor SP2',[37],550], ['Spots','Arolla Profile',[39],550],
   ['Washes','K-20 B-EYE',[35,21],750], ['Washes','K-10 B-EYE',[35,21],500], ['Washes','Robe 1200',[21],600],
-  ['Other','Stormy',[7],750], ['Other','SunRise',[4],400], ['Other','Blinder BIS',[2],200],
+  ['Strobes','Stormy',[7],750], ['Other','SunRise',[4],400], ['Blinders','Blinder BIS',[2],200],
   ['Other','FOS 100',[10],300], ['Other','Hazer',[2],1500]
 ];
+const CATS = ['Spots', 'Washes', 'Blinders', 'Strobes', 'LED Bars', 'Other'];
 const MAX_FIXTURES = 100, MAX_QTY = 999, MAX_ROWS = 3000;
 
 function defaultFixtures() {
@@ -268,34 +451,279 @@ function sanitizeFixture(f) {
   const w = clamp(toInt(f.w) || 0, 0, 100000);
   const mode = modes.includes(toInt(f.mode)) ? toInt(f.mode) : modes[0];
   return {
-    id: typeof f.id === 'string' && f.id ? f.id : uid(),
+    id: typeof f.id === 'string' && /^[\w-]{1,40}$/.test(f.id) ? f.id : uid(),   // id попадает в HTML — только безопасные символы
     cat: String(f.cat || 'Other').trim().slice(0, 24) || 'Other',
     name, w, modes, mode, qty: clamp(toInt(f.qty) || 0, 0, MAX_QTY)
   };
 }
+function parseState(raw) {
+  const s = JSON.parse(raw);
+  if (!s || !Array.isArray(s.fixtures)) return null;
+  const seen = new Set();
+  const fixtures = s.fixtures.map(sanitizeFixture).filter(f => f && !seen.has(f.id) && seen.add(f.id)).slice(0, MAX_FIXTURES);
+  const st = s.settings || {};
+  return { fixtures, settings: { startUni: clamp(toInt(st.startUni) || 1, 1, 999), startAddr: clamp(toInt(st.startAddr) || 1, 1, 512) } };
+}
 function load() {
   try {
-    const raw = store.get();
-    if (raw) {
-      const s = JSON.parse(raw);
-      if (s && Array.isArray(s.fixtures)) {
-        const seen = new Set();
-        const fixtures = s.fixtures.map(sanitizeFixture).filter(f => f && !seen.has(f.id) && seen.add(f.id)).slice(0, MAX_FIXTURES);
-        const st = s.settings || {};
-        return { fixtures, settings: { startUni: clamp(toInt(st.startUni) || 1, 1, 999), startAddr: clamp(toInt(st.startAddr) || 1, 1, 512) } };
-      }
-    }
+    const raw = store.get(KEY);
+    if (raw) { const s = parseState(raw); if (s) return s; }
   } catch (e) {}
   return { fixtures: defaultFixtures(), settings: { startUni: 1, startAddr: 1 } };
 }
 let state = load();
-function save() { store.set(JSON.stringify(state)); }
+
+/* Состояние интерфейса и прогресс адресации — отдельно, чтобы не ломать формат библиотеки.
+   order — ключи уже адресованных строк патча, последние сверху. */
+const aux = { order: [], collapsed: [], onlyUsed: false, mig10: false };
+function loadAux() {
+  aux.order = []; aux.collapsed = []; aux.onlyUsed = false; aux.mig10 = false;
+  try {
+    const a = JSON.parse(store.get(AUX_KEY) || 'null');
+    if (!a) return;
+    if (Array.isArray(a.order)) aux.order = a.order.filter(k => typeof k === 'string').slice(0, MAX_ROWS);
+    if (Array.isArray(a.collapsed)) aux.collapsed = a.collapsed.filter(k => typeof k === 'string').slice(0, 100);
+    aux.onlyUsed = !!a.onlyUsed;
+    aux.mig10 = !!a.mig10;
+  } catch (e) {}
+}
+const ui = { q: '' };
+/* разовая миграция v10: переносим известные приборы из Other в новые группы (только профиль «Основной») */
+function migrate() {
+  if (aux.mig10) return;
+  aux.mig10 = true;
+  if (prof.active !== 'main') return;
+  const mv = { 'blinder bis': 'Blinders', 'stormy': 'Strobes' };
+  state.fixtures.forEach(f => { const c = mv[f.name.toLowerCase()]; if (c && f.cat === 'Other') f.cat = c; });
+}
+loadAux(); migrate();
+let lastStateJson = JSON.stringify(state);
+
+let saveT = null;
+function saveNow() {
+  clearTimeout(saveT); saveT = null;
+  const sj = JSON.stringify(state);
+  store.set(KEY, sj);
+  store.set(AUX_KEY, JSON.stringify(aux));
+  if (sj !== lastStateJson) {          // изменилась именно библиотека/количества — помечаем время и отправляем в облако
+    lastStateJson = sj;
+    const e = curProf(); if (e) { e.ts = Date.now(); saveProfMeta(); }
+    scheduleCloudPush();
+  }
+}
+function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
+/* ---------- Облако Telegram (CloudStorage): профили привязаны к аккаунту ----------
+   Локально всё работает всегда; облако — это синхронизация между устройствами и страховка.
+   Побеждает более новая версия профиля (по времени последнего изменения). */
+const IDX = 'dmx_idx';
+const cloudOk = () => !!(inTg && tg.CloudStorage && (!tg.isVersionAtLeast || tg.isVersionAtLeast('6.9')));
+const cget = keys => new Promise((res, rej) => tg.CloudStorage.getItems(keys, (e, v) => e ? rej(e) : res(v || {})));
+const cset = (k, v) => new Promise((res, rej) => tg.CloudStorage.setItem(k, v, (e, ok) => (e || ok === false) ? rej(e || new Error('set')) : res()));
+const cdel = keys => keys.length ? new Promise((res, rej) => tg.CloudStorage.removeItems(keys, e => e ? rej(e) : res())) : Promise.resolve();
+const ckeys = (id, n) => Array.from({ length: n }, (_, i) => 'dp_' + id + '_' + i);
+let syncState = 'local', syncing = false, syncAgain = false, pushT = null, lastSync = 0;
+function setSync(st) { syncState = st; updateProfChip(); if (isOpen('profiles')) renderProfiles(); }
+function scheduleCloudPush() {
+  if (!cloudOk()) return;
+  clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; cloudSync(); }, 2500);
+}
+function cloudSyncSoon() { if (cloudOk() && Date.now() - lastSync > 20000) cloudSync(); }
+async function readIdx() {
+  const v = await cget([IDX]);
+  try {
+    const x = JSON.parse(v[IDX] || 'null');
+    if (x && Array.isArray(x.list)) return {
+      list: x.list.filter(e => e && typeof e.id === 'string' && /^[\w-]{1,20}$/.test(e.id)),
+      del: Array.isArray(x.del) ? x.del.filter(d => typeof d === 'string') : []
+    };
+  } catch (e) {}
+  return { list: [], del: [] };
+}
+const writeIdx = idx => cset(IDX, JSON.stringify({
+  list: idx.list.map(e => ({ id: e.id, name: e.name, ts: e.ts, n: e.n })), del: idx.del.slice(-30)
+}));
+async function pushRaw(l, c) {
+  const raw = store.get(keysFor(l.id)[0]); if (raw === null) return null;
+  const parts = raw.match(/[\s\S]{1,3000}/g) || [''];          // значение в CloudStorage ограничено 4096 символами
+  await Promise.all(parts.map((p, i) => cset('dp_' + l.id + '_' + i, p)));
+  const old = c && c.n ? +c.n : 0;
+  if (old > parts.length) await cdel(ckeys(l.id, old).slice(parts.length)).catch(() => {});
+  return parts.length;
+}
+async function pullRaw(c) {
+  const n = +c.n || 0; if (n < 1 || n > 40) return null;
+  const keys = ckeys(c.id, n);
+  const v = await cget(keys);
+  const raw = keys.map(k => v[k] || '').join('');
+  try { if (!parseState(raw)) return null; } catch (e) { return null; }
+  return raw;
+}
+async function cloudSync() {
+  if (!cloudOk()) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; setSync('syncing');
+  saveNow(); clearTimeout(pushT); pushT = null;
+  let ok = true;
+  try {
+    const idx = await readIdx();
+    const startTs = new Map(prof.list.map(x => [x.id, x.ts]));
+    let dirty = false, meta = false, reload = false;
+    // 1. удалённые профили (метки удаления синхронизируются, чтобы профиль не «воскресал» с другого устройства)
+    const dead = new Set(idx.del);
+    prof.del.forEach(d => { if (!dead.has(d)) { idx.del.push(d); dead.add(d); dirty = true; } });
+    for (const e of idx.list.filter(e => dead.has(e.id))) {
+      await cdel(ckeys(e.id, +e.n || 0)).catch(() => {});
+      idx.list = idx.list.filter(x => x.id !== e.id); dirty = true;
+    }
+    for (const id of dead) {
+      const i = prof.list.findIndex(x => x.id === id);
+      if (i >= 0 && prof.list.length > 1) {
+        const [k1, k2] = keysFor(id); store.del(k1); store.del(k2);
+        prof.list.splice(i, 1); meta = true;
+        if (prof.active === id) { prof.active = prof.list[0].id; reload = true; }
+      }
+    }
+    // 2. облако новее — забираем
+    for (const c of idx.list) {
+      const cts = +c.ts || 0;
+      const l = prof.list.find(x => x.id === c.id);
+      if (!l) {
+        if (prof.list.length >= MAX_PROFILES) continue;
+        const raw = await pullRaw(c); if (raw === null) continue;
+        const [k1, k2] = keysFor(c.id);
+        store.set(k1, raw); store.set(k2, JSON.stringify({ order: [], collapsed: [], onlyUsed: false, mig10: true }));
+        prof.list.push({ id: c.id, name: String(c.name || 'Профиль').slice(0, 24), ts: cts }); meta = true;
+      } else if (cts > l.ts) {
+        if (l.ts !== startTs.get(l.id)) continue;               // пока ждали ответ, локально уже изменили — побеждает локальное
+        const raw = await pullRaw(c); if (raw === null) continue;
+        if (l.ts !== startTs.get(l.id)) continue;
+        store.set(keysFor(l.id)[0], raw);
+        l.ts = cts; l.name = String(c.name || l.name).slice(0, 24); meta = true;
+        if (l.id === prof.active) reload = true;
+      }
+    }
+    // 3. локально новее или в облаке нет — отправляем (пустые «нетронутые» профили не отправляем)
+    for (const l of prof.list) {
+      const c = idx.list.find(x => x.id === l.id);
+      if (l.ts > 0 && (!c || l.ts > (+c.ts || 0))) {
+        const n = await pushRaw(l, c);
+        if (n !== null) {
+          const entry = { id: l.id, name: l.name, ts: l.ts, n };
+          if (c) Object.assign(c, entry); else idx.list.push(entry);
+          dirty = true;
+        }
+      }
+    }
+    if (dirty) await writeIdx(idx);
+    if (meta) saveProfMeta();
+    if (reload) { reloadActive(); showToast('Профиль обновлён из облака'); }
+  } catch (e) { ok = false; }
+  syncing = false; lastSync = Date.now();
+  setSync(ok ? 'ok' : 'error');
+  if (syncAgain) { syncAgain = false; setTimeout(cloudSync, 300); }
+}
+
+/* ---------- Профили ---------- */
+function reloadActive() {
+  clearTimeout(saveT); saveT = null;
+  stack.slice().forEach(id => { if (id !== 'profiles') closeLayer(id); });
+  [KEY, AUX_KEY] = keysFor(prof.active);
+  state = load(); loadAux(); migrate();
+  lastStateJson = JSON.stringify(state);
+  ui.q = ''; $('q').value = '';
+  renderList(); recompute(true); updateProfChip();
+}
+function switchProfile(id, quiet) {
+  if (id === prof.active || !prof.list.some(x => x.id === id)) return;
+  saveNow();
+  prof.active = id; saveProfMeta();
+  reloadActive();
+  haptic('select');
+  if (!quiet) showToast('Профиль: ' + curProf().name);
+}
+function createProfile(name, st) {
+  if (prof.list.length >= MAX_PROFILES) { showToast('Не более ' + MAX_PROFILES + ' профилей'); return false; }
+  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const [k1, k2] = keysFor(id);
+  store.set(k1, JSON.stringify({ fixtures: st.fixtures, settings: st.settings }));
+  store.set(k2, JSON.stringify({ order: [], collapsed: [], onlyUsed: false, mig10: true }));
+  prof.list.push({ id, name: (name || 'Профиль').slice(0, 24), ts: Date.now() });
+  saveProfMeta();
+  switchProfile(id, true);
+  scheduleCloudPush();
+  return true;
+}
+function renameProfile(name) {
+  const e = curProf(); e.name = name.slice(0, 24); e.ts = Date.now();
+  saveProfMeta(); updateProfChip(); scheduleCloudPush();
+}
+function deleteProfile(id) {
+  if (prof.list.length < 2) return;
+  const e = prof.list.find(x => x.id === id); if (!e) return;
+  const wasActive = id === prof.active;
+  const [k1, k2] = keysFor(id); store.del(k1); store.del(k2);
+  prof.list = prof.list.filter(x => x.id !== id);
+  prof.del.push(id); prof.del = prof.del.slice(-30);
+  if (wasActive) prof.active = prof.list[0].id;
+  saveProfMeta();
+  if (wasActive) reloadActive();
+  scheduleCloudPush();
+  showToast('Профиль «' + e.name + '» удалён');
+}
+function updateProfChip() {
+  const e = curProf(); if (!e) return;
+  $('prof-name').textContent = e.name;
+  $('prof-cloud').textContent = syncState === 'ok' ? ' ☁️' : syncState === 'error' ? ' ⚠️' : '';
+}
+function profCount(id) {
+  try { const x = JSON.parse(store.get(keysFor(id)[0]) || 'null'); return x && Array.isArray(x.fixtures) ? x.fixtures.length : 0; } catch (e) { return 0; }
+}
+function renderProfiles() {
+  $('pf-list').innerHTML = prof.list.map(e =>
+    `<button class="pf-row" data-act="pfSwitch" data-id="${e.id}"><span class="pf-n">${esc(e.name)}</span><span class="pf-c">${profCount(e.id)} приб.</span><span class="pf-ok">${e.id === prof.active ? '✓' : ''}</span></button>`).join('');
+  const u = inTg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  $('pf-who').textContent = u ? 'Аккаунт Telegram: ' + [u.first_name, u.last_name].filter(Boolean).join(' ') : '';
+  $('pf-sync').textContent = syncState === 'syncing' ? 'Синхронизация…'
+    : syncState === 'ok' ? '☁️ Профили синхронизируются с вашим аккаунтом Telegram'
+    : syncState === 'error' ? '⚠️ Нет связи с облаком Telegram — всё сохранено на этом устройстве'
+    : 'Облако недоступно (откройте приложение через бота) — профили хранятся только на этом устройстве';
+  $('pf-del').style.display = prof.list.length > 1 ? 'block' : 'none';
+}
+let pfMode = null, pfDelArmed = false;
+function resetPfDel() { pfDelArmed = false; const d = $('pf-del'); d.textContent = 'Удалить текущий профиль'; d.classList.remove('armed'); }
+function pfOpenForm(mode) {
+  pfMode = mode;
+  $('pf-form').hidden = false; $('pf-actions').hidden = true;
+  $('pf-name').value = mode === 'rename' ? curProf().name : '';
+  $('pf-btns').innerHTML = (mode === 'rename'
+    ? '<button class="btn primary" data-act="pfOk" data-v="rename">Сохранить имя</button>'
+    : '<button class="btn primary" data-act="pfOk" data-v="base">Создать с базовой библиотекой</button><button class="btn plain" data-act="pfOk" data-v="empty">Создать пустой</button>')
+    + '<button class="btn plain" data-act="pfCancel">Отмена</button>';
+  try { $('pf-name').focus({ preventScroll: true }); } catch (e) {}
+}
+function pfCloseForm() { pfMode = null; $('pf-form').hidden = true; $('pf-actions').hidden = false; }
+function pfOk(v) {
+  const name = $('pf-name').value.trim().slice(0, 24);
+  if (!name) { showToast('Введите название'); haptic('error'); return; }
+  if (v === 'rename') renameProfile(name);
+  else if (!createProfile(name, { fixtures: v === 'base' ? defaultFixtures() : [], settings: { startUni: 1, startAddr: 1 } })) return;
+  pfCloseForm(); renderProfiles();
+  if (v !== 'rename') closeLayer('profiles');
+}
+function openProfiles() {
+  pfCloseForm(); resetPfDel(); renderProfiles();
+  openLayer('profiles');
+  cloudSyncSoon();
+}
+
 const find = id => state.fixtures.find(f => f.id === id);
 
 function groups() {
   const m = new Map();
   state.fixtures.forEach(f => { if (!m.has(f.cat)) m.set(f.cat, []); m.get(f.cat).push(f); });
-  return m;
+  // фиксированный порядок типовых групп, свои категории — после них в порядке появления
+  const rank = c => { const i = CATS.indexOf(c); return i < 0 ? CATS.length - 1.5 : i; };
+  return new Map([...m.entries()].sort((a, b) => rank(a[0]) - rank(b[0])));
 }
 
 /* ---------- Расчёт патча ---------- */
@@ -319,12 +747,29 @@ function computePatch() {
   return res;
 }
 
-/* ---------- Прогресс адресации ---------- */
-let progress = {}, history = [], sig = '';
+/* ---------- Прогресс адресации ----------
+   Строка патча считается адресованной, пока её (прибор, №, universe, адрес, каналы) не изменились.
+   Поэтому добавление/удаление приборов сбрасывает только то, что реально сдвинулось, а не всё. */
+let progress = {}, history = [];
+const rowKey = p => p.fid + ':' + p.i + ':' + p.u + ':' + p.a + ':' + p.ch;
 function syncProgress() {
-  const s = patch.map(p => p.fid + ':' + p.i + ':' + p.u + ':' + p.a).join('|');
-  if (s !== sig) { sig = s; progress = {}; history = []; }
+  const rows = new Map(patch.map(p => [rowKey(p), p]));
+  const picked = new Set(aux.order.filter(k => rows.has(k)));
+  const prog = {};
+  for (const p of patch) {
+    const d = prog[p.fid] || 0;
+    prog[p.fid] = (d === p.i - 1 && picked.has(rowKey(p))) ? p.i : d;
+  }
+  progress = prog;
+  const seen = new Set();
+  aux.order = aux.order.filter(k => {
+    const p = rows.get(k);
+    if (!p || p.i > prog[p.fid] || seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  history = aux.order.map(k => rows.get(k));
 }
+const allDone = () => patch.length > 0 && patch.every(p => p.i <= (progress[p.fid] || 0));
 
 /* ---------- Рендер списка ---------- */
 function cardHtml(f) {
@@ -333,7 +778,7 @@ function cardHtml(f) {
     : `<div class="mode-single">${f.modes[0]} CH</div>`;
   return `<div class="card" data-id="${f.id}">
     <div class="row">
-      <div><div class="name">${esc(f.name)}</div><div class="meta">${f.w} Вт</div></div>
+      <div class="info"><div class="name">${esc(f.name)}</div><div class="meta">${f.w} Вт</div></div>
       <button class="icon-btn sm" data-act="edit" data-id="${f.id}" aria-label="Изменить">✎</button>
     </div>
     <div class="card-bottom">
@@ -348,22 +793,59 @@ function cardHtml(f) {
 }
 function renderList() {
   const root = $('fixture-list');
-  if (!state.fixtures.length) { root.innerHTML = '<div class="empty">Библиотека пуста.<br>Добавьте первый прибор.</div>'; return; }
-  let html = '';
+  if (!state.fixtures.length) { root.innerHTML = '<div class="empty">Библиотека пуста.<br>Добавьте первый прибор.</div>'; syncCards(); return; }
+  const q = ui.q.trim().toLowerCase();
+  const searching = q !== '';
+  let html = '', shown = 0;
   groups().forEach((items, cat) => {
-    html += `<div class="cat">${esc(cat)}</div>` + items.map(cardHtml).join('');
+    let list = items;
+    if (searching) list = list.filter(f => f.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q));
+    if (aux.onlyUsed) list = list.filter(f => f.qty > 0);
+    if (!list.length) return;
+    const closed = !searching && aux.collapsed.includes(cat);
+    html += `<button class="cat${closed ? ' closed' : ''}" data-act="toggleCat" data-cat="${esc(cat)}" aria-expanded="${!closed}"><span class="chev">▾</span><span>${esc(cat)}</span><span class="cat-n"></span></button>`;
+    if (!closed) html += list.map(cardHtml).join('');
+    shown += list.length;
   });
+  if (!shown) html = `<div class="empty">${aux.onlyUsed && !searching ? 'Нет выбранных приборов.' : 'Ничего не найдено.'}</div>`;
   root.innerHTML = html;
+  syncCards();
+}
+/* лёгкое обновление карточек без перерисовки (чтобы не терять фокус в поле количества) */
+function syncCards() {
+  const sums = new Map();
+  let used = 0;
+  state.fixtures.forEach(f => { if (f.qty > 0) { used++; sums.set(f.cat, (sums.get(f.cat) || 0) + f.qty); } });
+  document.querySelectorAll('#fixture-list .card').forEach(el => {
+    const f = find(el.dataset.id); if (!f) return;
+    el.classList.toggle('on', f.qty > 0);
+    const html = f.qty > 0 ? `${f.w} Вт · <b>${f.qty} шт = ${(f.qty * f.w / 1000).toFixed(2)} кВт</b>` : `${f.w} Вт`;
+    const m = el.querySelector('.meta');
+    if (m && m._h !== html) { m.innerHTML = html; m._h = html; }
+  });
+  document.querySelectorAll('#fixture-list .cat').forEach(el => {
+    const n = sums.get(el.dataset.cat) || 0;
+    const t = el.querySelector('.cat-n'); if (t) t.textContent = n ? n : '';
+  });
+  const chip = $('chip-used');
+  chip.textContent = 'Выбранные' + (used ? ' · ' + used : '');
+  chip.classList.toggle('on', aux.onlyUsed);
+  chip.setAttribute('aria-pressed', aux.onlyUsed ? 'true' : 'false');
 }
 
 /* ---------- Результаты ---------- */
 function renderResults() {
   const res = $('result-area');
-  if (!patch.length) { res.innerHTML = ''; $('fabs').style.display = 'none'; return; }
+  if (!patch.length) {
+    res.innerHTML = state.fixtures.length ? '<div class="hint">Укажите количество приборов — здесь появится патч, а кнопки POWER и ADDR откроют нагрузку и адресацию.</div>' : '';
+    $('fabs').style.display = 'none';
+    return;
+  }
   $('fabs').style.display = 'flex';
   const byU = new Map();
   patch.forEach(p => { if (!byU.has(p.u)) byU.set(p.u, []); byU.get(p.u).push(p); });
-  let html = '';
+  const totalCh = patch.reduce((s, p) => s + p.ch, 0);
+  let html = `<div class="summary"><div><b>${patch.length}</b><span>приборов</span></div><div><b>${totalCh}</b><span>каналов</span></div><div><b>${byU.size}</b><span>Universe</span></div></div>`;
   if (byU.size > 1) html += '<div class="note">Прибор не может делиться между универсами — не поместившиеся приборы перенесены в следующий Universe.</div>';
   [...byU.keys()].sort((a, b) => a - b).forEach(u => {
     const rows = byU.get(u);
@@ -374,8 +856,17 @@ function renderResults() {
       <div class="plist">${rows.map(p => `<div class="prow"><span>${esc(p.name)} #${p.i}</span><span class="paddr"><b>${p.a}</b><small>–${p.a + p.ch - 1}</small></span></div>`).join('')}</div>`;
   });
   if (truncated) html += `<div class="note">Показаны первые ${MAX_ROWS} приборов.</div>`;
+  html += '<button class="btn plain" data-act="copyPatch" style="margin-top:20px">📋 Скопировать патч</button>';
   html += '<button class="link-red" data-act="resetQty">Очистить все вычисления</button>';
   res.innerHTML = html;
+}
+function updateFabs() {
+  $('fab-pwr').textContent = (totalW / 1000).toFixed(1) + ' кВт';
+  if (!patch.length) { $('fab-addr').textContent = ''; return; }
+  const u0 = patch[0].u, u1 = patch[patch.length - 1].u;
+  const us = u0 === u1 ? 'U' + u0 : 'U' + u0 + '–' + u1;
+  const done = history.length;
+  $('fab-addr').textContent = (done > 0 ? done + '/' + patch.length : patch.length + ' шт') + ' · ' + us;
 }
 
 /* ---------- Адресация ---------- */
@@ -386,16 +877,24 @@ function renderAddr() {
   $('c-range').textContent = cur ? `${cur.a}–${cur.a + cur.ch - 1} · ${cur.ch} CH` : '';
   $('uni-info-box').innerHTML = cur ? `<span class="badge">UNIVERSE ${cur.u}</span>` : '';
 
+  const total = patch.length, done = history.length;
+  $('a-count').textContent = total ? `Адресовано ${done} из ${total}` : '';
+  $('a-bar').style.width = total ? (done / total * 100) + '%' : '0%';
+  const nxt = patch.find(r => r.i > (progress[r.fid] || 0));
+  const nb = $('a-next');
+  nb.disabled = !nxt;
+  nb.textContent = nxt ? `Далее: ${nxt.name} #${nxt.i}` : (total ? '✓ Все приборы адресованы' : 'Нет приборов');
+
   const box = $('c-btns');
   const ids = [...new Set(patch.map(p => p.fid))];
   if (!ids.length) box.innerHTML = '<div class="empty" style="grid-column:1/-1">Нет приборов</div>';
   else box.innerHTML = ids.map(fid => {
     const items = patch.filter(p => p.fid === fid);
-    const done = progress[fid] || 0;
+    const d = progress[fid] || 0;
     const name = esc(items[0].name);
-    if (done >= items.length) return `<button class="addr-btn" disabled><b>${name}</b><br><small>DONE</small></button>`;
-    const last = done > 0 ? items[done - 1].a : '---';
-    return `<button class="addr-btn" data-act="pick" data-id="${fid}"><b>${name} #${done + 1}</b><span class="last">LAST: ${last}</span></button>`;
+    if (d >= items.length) return `<button class="addr-btn" disabled><b>${name}</b><span class="cnt">${items.length}/${items.length}</span><span class="last">DONE ✓</span></button>`;
+    const last = d > 0 ? items[d - 1].a : '---';
+    return `<button class="addr-btn" data-act="pick" data-id="${fid}"><b>${name} #${d + 1}</b><span class="cnt">${d}/${items.length}</span><span class="last">LAST: ${last}</span></button>`;
   }).join('');
 
   $('history-content').innerHTML = history.slice(0, 5).map(i =>
@@ -403,20 +902,36 @@ function renderAddr() {
     || '<div style="color:var(--gray);font-size:14px;padding:6px 0">Пока пусто</div>';
 }
 function pick(fid) {
-  const items = patch.filter(p => p.fid === fid);
-  const done = progress[fid] || 0;
-  if (done >= items.length) return;
-  history.unshift(items[done]);
-  progress[fid] = done + 1;
-  haptic('medium');
-  renderAddr();
+  const d = progress[fid] || 0;
+  const p = patch.find(r => r.fid === fid && r.i === d + 1);
+  if (!p) return;
+  aux.order.unshift(rowKey(p));
+  history.unshift(p);
+  progress[fid] = d + 1;
+  save();
+  renderAddr(); updateFabs();
+  haptic(allDone() ? 'success' : 'medium');
+}
+function pickNext() {
+  const p = patch.find(r => r.i > (progress[r.fid] || 0));
+  if (p) pick(p.fid);
 }
 function undo() {
   if (!history.length) return;
   const last = history.shift();
+  aux.order.shift();
   progress[last.fid] = Math.max(0, (progress[last.fid] || 1) - 1);
   haptic('select');
-  renderAddr();
+  save();
+  renderAddr(); updateFabs();
+}
+function resetProgress() {
+  if (!aux.order.length) return;
+  const snap = aux.order.slice();
+  aux.order = [];
+  syncProgress(); renderAddr(); updateFabs(); save();
+  haptic('warning');
+  showToast('Прогресс сброшен', 'Отменить', () => { aux.order = snap; syncProgress(); renderAddr(); updateFabs(); save(); });
 }
 
 /* ---------- Нагрузка ---------- */
@@ -438,15 +953,55 @@ function renderPwr() {
   $('pwr-recs').innerHTML = h;
 }
 
-/* ---------- Пересчёт ---------- */
-function recompute() {
-  patch = computePatch();
-  totalW = state.fixtures.reduce((s, f) => s + f.qty * f.w, 0);
-  syncProgress();
+/* ---------- Пересчёт ----------
+   Расчёт — сразу, отрисовка — не чаще раза за кадр (при удержании «+» на большом патче не лагает). */
+let rafId = 0;
+function renderAll() {
   renderResults();
   if (isOpen('addr')) renderAddr();
   if (isOpen('pwr')) renderPwr();
+  syncCards();
+  updateFabs();
+}
+function recompute(now) {
+  patch = computePatch();
+  totalW = state.fixtures.reduce((s, f) => s + f.qty * f.w, 0);
+  syncProgress();
   save();
+  if (now) { renderAll(); return; }
+  if (rafId) return;
+  rafId = requestAnimationFrame(() => { rafId = 0; renderAll(); });
+}
+
+/* ---------- Уведомление с отменой ---------- */
+let toastTimer = null, toastFn = null;
+function showToast(msg, label, fn) {
+  $('toast-msg').textContent = msg;
+  const b = $('toast-btn');
+  b.textContent = label || ''; b.style.display = label ? '' : 'none';
+  toastFn = fn || null;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, label ? 6000 : 2500);
+}
+function hideToast() { clearTimeout(toastTimer); toastFn = null; $('toast').classList.remove('show'); }
+
+/* ---------- Полная очистка ---------- */
+function clearAll() {
+  const snapshot = state.fixtures.filter(f => f.qty > 0).map(f => [f.id, f.qty]);
+  const snapOrder = aux.order.slice();
+  state.fixtures.forEach(f => { f.qty = 0; });
+  aux.order = [];
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  stack.slice().forEach(id => { if (id === 'addr' || id === 'pwr') closeLayer(id); });
+  renderList();
+  recompute(true);
+  if (snapshot.length) showToast('Вычисления очищены', 'Отменить', () => {
+    snapshot.forEach(([id, q]) => { const f = find(id); if (f) f.qty = q; });
+    aux.order = snapOrder;
+    renderList();
+    recompute(true);
+  });
 }
 
 /* ---------- Слои (оверлеи) ---------- */
@@ -455,26 +1010,84 @@ const isOpen = id => stack.includes(id);
 function syncChrome() {
   document.body.classList.toggle('locked', stack.length > 0);
   try {
-    if (tg && tg.BackButton) stack.length ? tg.BackButton.show() : tg.BackButton.hide();
+    if (inTg && tg.BackButton) stack.length ? tg.BackButton.show() : tg.BackButton.hide();
   } catch (e) {}
 }
 function openLayer(id) {
   if (isOpen(id)) return;
   stack.push(id);
   $('layer-' + id).classList.add('open');
+  if (id === 'addr') lockScreen();
   syncChrome();
+  syncViewport();
 }
 function closeLayer(id) {
   const i = stack.indexOf(id);
   if (i < 0) return;
   stack.splice(i, 1);
-  $('layer-' + id).classList.remove('open');
+  const layer = $('layer-' + id);
+  layer.classList.remove('open');
+  const sh = layer.querySelector('.sheet');
+  if (sh) { sh.style.transform = ''; sh.style.transition = ''; sh.style.animation = ''; }
+  if (id === 'addr') unlockScreen();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   syncChrome();
 }
 function closeTop() { if (stack.length) closeLayer(stack[stack.length - 1]); }
-try { if (tg && tg.BackButton) tg.BackButton.onClick(closeTop); } catch (e) {}
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTop(); });
+
+/* iOS: клавиатура не меняет layout viewport, а перекрывает его. Подгоняем шторки под visualViewport,
+   чтобы поля ввода и кнопки «Сохранить» не оказывались под клавиатурой. */
+function syncViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const keyboard = window.innerHeight - vv.height > 120;
+  if (keyboard) {
+    rootEl.style.setProperty('--vvh', vv.height + 'px');
+    rootEl.style.setProperty('--vvt', vv.offsetTop + 'px');
+  } else {
+    rootEl.style.removeProperty('--vvh');
+    rootEl.style.removeProperty('--vvt');
+  }
+}
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', syncViewport);
+  visualViewport.addEventListener('scroll', syncViewport);
+}
+
+/* свайп вниз по «ручке» или заголовку закрывает шторку */
+function bindSheetDrag(wrap) {
+  const sheet = wrap.querySelector('.sheet');
+  let y0 = 0, dy = 0, t0 = 0, pid = null;
+  wrap.querySelectorAll('.grab, .bar .t').forEach(z => {
+    z.style.touchAction = 'none';
+    z.addEventListener('pointerdown', e => {
+      pid = e.pointerId; y0 = e.clientY; dy = 0; t0 = Date.now();
+      try { z.setPointerCapture(pid); } catch (x) {}
+      sheet.style.animation = 'none'; sheet.style.transition = 'none';
+    });
+    z.addEventListener('pointermove', e => {
+      if (e.pointerId !== pid) return;
+      dy = Math.max(0, e.clientY - y0);
+      sheet.style.transform = `translateY(${dy}px)`;
+    });
+    const end = e => {
+      if (e.pointerId !== pid) return;
+      pid = null;
+      const fast = dy / Math.max(1, Date.now() - t0) > 0.6;
+      sheet.style.transition = 'transform .18s ease-out';
+      if (dy > 110 || (fast && dy > 40)) {
+        sheet.style.transform = 'translateY(110%)';
+        haptic('light');
+        setTimeout(() => closeLayer(wrap.id.replace('layer-', '')), 170);
+      } else {
+        sheet.style.transform = '';
+        setTimeout(() => { sheet.style.transition = ''; sheet.style.animation = ''; }, 200);
+      }
+    };
+    z.addEventListener('pointerup', end);
+    z.addEventListener('pointercancel', end);
+  });
+}
 
 /* ---------- Редактор прибора ---------- */
 let editingId = null, delArmed = false, libArmed = false;
@@ -485,7 +1098,7 @@ function resetArmed() {
 }
 function openEdit(id) {
   const f = id ? find(id) : null;
-  if (!id && state.fixtures.length >= MAX_FIXTURES) { alert('Достигнут лимит: ' + MAX_FIXTURES + ' приборов.'); return; }
+  if (!id && state.fixtures.length >= MAX_FIXTURES) { showToast('Достигнут лимит: ' + MAX_FIXTURES + ' приборов'); return; }
   editingId = f ? f.id : null;
   $('e-title').textContent = f ? 'Изменить прибор' : 'Новый прибор';
   $('e-name').value = f ? f.name : '';
@@ -494,17 +1107,26 @@ function openEdit(id) {
   $('e-modes').value = f ? f.modes.join(', ') : '';
   $('e-err').textContent = '';
   $('e-del').style.display = f ? 'block' : 'none';
+  $('e-dup').style.display = f ? 'block' : 'none';
   $('cat-list').innerHTML = [...groups().keys()].map(c => `<option value="${esc(c)}">`).join('');
+  renderChips();
   resetArmed();
   openLayer('edit');
+  // iOS показывает клавиатуру только если focus() вызван прямо из тапа — поэтому синхронно
+  if (!f) { try { $('e-name').focus({ preventScroll: true }); } catch (e) {} }
+}
+function renderChips() {
+  const cur = $('e-cat').value.trim().toLowerCase();
+  const all = [...CATS, ...[...groups().keys()].filter(c => !CATS.includes(c))];
+  $('e-chips').innerHTML = all.map(c => `<button type="button" class="${c.toLowerCase() === cur ? 'on' : ''}" data-act="setCat" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
 }
 function saveFixture() {
   const name = $('e-name').value.trim();
   const cat = $('e-cat').value.trim() || 'Other';
   const wRaw = $('e-w').value.trim();
   const w = wRaw === '' ? 0 : toInt(wRaw);
-  const modes = [...new Set($('e-modes').value.split(/[,;\s]+/).filter(Boolean).map(toInt))];
-  const err = m => { $('e-err').textContent = m; haptic('heavy'); };
+  const modes = [...new Set($('e-modes').value.split(/[,;.\s]+/).filter(Boolean).map(toInt))];
+  const err = m => { $('e-err').textContent = m; haptic('error'); };
   if (!name) return err('Введите название.');
   if (w === null || w < 0 || w > 100000) return err('Мощность: от 0 до 100000 Вт.');
   if (!modes.length || modes.some(m => m === null || m < 1 || m > 512)) return err('Режимы: числа от 1 до 512 через запятую.');
@@ -520,7 +1142,7 @@ function saveFixture() {
   } else {
     state.fixtures.push({ id: uid(), name, cat: cat.slice(0, 24), w, modes, mode: modes[0], qty: 0 });
   }
-  haptic('light');
+  haptic('success');
   closeLayer('edit');
   renderList();
   recompute();
@@ -530,15 +1152,151 @@ function deleteFixture() {
   if (!delArmed) {
     delArmed = true;
     const d = $('e-del'); d.textContent = 'Точно удалить? Нажмите ещё раз'; d.classList.add('armed');
-    haptic('heavy');
+    haptic('warning');
     return;
   }
-  state.fixtures = state.fixtures.filter(f => f.id !== editingId);
+  const idx = state.fixtures.findIndex(f => f.id === editingId);
+  if (idx < 0) return;
+  const removed = state.fixtures[idx];
+  state.fixtures.splice(idx, 1);
   editingId = null;
   closeLayer('edit');
   renderList();
   recompute();
+  showToast('Прибор удалён', 'Отменить', () => {
+    state.fixtures.splice(Math.min(idx, state.fixtures.length), 0, removed);
+    renderList();
+    recompute();
+  });
 }
+function duplicateFixture() {
+  const src = editingId && find(editingId);
+  if (!src) return;
+  if (state.fixtures.length >= MAX_FIXTURES) { showToast('Достигнут лимит приборов'); return; }
+  const names = new Set(state.fixtures.map(f => f.name.toLowerCase()));
+  let name = (src.name + ' копия').slice(0, 40), n = 2;
+  while (names.has(name.toLowerCase())) name = (src.name.slice(0, 34) + ' копия ' + n++).slice(0, 40);
+  const copy = { id: uid(), cat: src.cat, name, w: src.w, modes: src.modes.slice(), mode: src.mode, qty: 0 };
+  state.fixtures.splice(state.fixtures.indexOf(src) + 1, 0, copy);
+  closeLayer('edit');
+  renderList();
+  recompute();
+  openEdit(copy.id);
+}
+
+/* ---------- Буфер обмена ---------- */
+function copyText(text, okMsg) {
+  const done = () => { haptic('light'); showToast(okMsg); };
+  const fail = () => { haptic('error'); showToast('Не удалось скопировать'); };
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.readOnly = true; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;font-size:16px';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok ? done() : fail();
+    } catch (e) { fail(); }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+}
+function patchText() {
+  const byU = new Map();
+  patch.forEach(p => { if (!byU.has(p.u)) byU.set(p.u, []); byU.get(p.u).push(p); });
+  return [...byU.keys()].sort((a, b) => a - b).map(u =>
+    `Universe ${u}\n` + byU.get(u).map(p => `${p.name} #${p.i}\t${p.a}–${p.a + p.ch - 1}`).join('\n')).join('\n\n');
+}
+function copyPatch() { const t = patchText(); if (t) copyText(t, 'Патч скопирован'); }
+
+/* ---------- Код профиля: поделиться / загрузить ---------- */
+const toB64 = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64 = b => { b = b.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; return decodeURIComponent(escape(atob(b))); };
+function exportCode() {
+  return 'DMX1:' + toB64(JSON.stringify({
+    v: 1, n: curProf().name,
+    f: state.fixtures.map(f => [f.cat, f.name, f.w, f.modes]),
+    s: [state.settings.startUni, state.settings.startAddr]
+  }));
+}
+/* принимает код DMX1:… или старый JSON-формат (v9/v10) */
+function parseAny(raw) {
+  raw = String(raw || '').trim();
+  const m = raw.match(/DMX1:([A-Za-z0-9_-]+)/);
+  if (m) {
+    const p = JSON.parse(fromB64(m[1]));
+    if (!p || !Array.isArray(p.f)) return null;
+    const st = Array.isArray(p.s) ? p.s : [];
+    return {
+      name: String(p.n || '').slice(0, 24),
+      fixtures: p.f.map(a => Array.isArray(a) ? sanitizeFixture({ cat: a[0], name: a[1], w: a[2], modes: a[3] }) : null).filter(Boolean).slice(0, MAX_FIXTURES),
+      settings: { startUni: clamp(toInt(st[0]) || 1, 1, 999), startAddr: clamp(toInt(st[1]) || 1, 1, 512) }
+    };
+  }
+  const s2 = parseState(raw);
+  return s2 ? { name: '', fixtures: s2.fixtures, settings: s2.settings } : null;
+}
+function openBackup() {
+  $('b-text').value = exportCode();
+  $('b-err').textContent = '';
+  $('b-share').hidden = !navigator.share;
+  openLayer('backup');
+}
+async function pasteBackup() {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t && t.trim()) { $('b-text').value = t.trim(); $('b-err').textContent = ''; haptic('select'); }
+    else showToast('Буфер обмена пуст');
+  } catch (e) {
+    showToast('Вставьте код вручную в поле выше');
+    try { $('b-text').focus(); } catch (x) {}
+  }
+}
+function shareBackup() {
+  try { navigator.share({ title: 'Профиль DMX Pro', text: $('b-text').value }).catch(() => {}); } catch (e) {}
+}
+function readBackup() {
+  try {
+    const s2 = parseAny($('b-text').value);
+    if (!s2 || !s2.fixtures.length) throw new Error('empty');
+    return s2;
+  } catch (e) {
+    $('b-err').textContent = 'Не удалось прочитать код. Вставьте его целиком.';
+    haptic('error');
+    return null;
+  }
+}
+function importBackup() {            // заменить текущий профиль (с отменой)
+  const s2 = readBackup(); if (!s2) return;
+  const prev = JSON.stringify(state);
+  state = { fixtures: s2.fixtures, settings: s2.settings };
+  closeLayer('backup');
+  renderList();
+  recompute(true);
+  haptic('success');
+  showToast('Загружено приборов: ' + s2.fixtures.length, 'Отменить', () => {
+    state = parseState(prev);
+    renderList();
+    recompute(true);
+  });
+}
+function importNew() {               // загрузить как новый профиль
+  const s2 = readBackup(); if (!s2) return;
+  const name = s2.name || 'Импорт';
+  if (!createProfile(name, s2)) return;
+  closeLayer('backup');
+  haptic('success');
+  showToast('Профиль «' + name.slice(0, 24) + '» загружен: ' + s2.fixtures.length + ' приб.');
+}
+
+/* ---------- Экран не гаснет при адресации ---------- */
+let wakeLock = null;
+async function lockScreen() {
+  try { if (navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; }
+}
+function unlockScreen() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
 
 /* ---------- Настройки ---------- */
 function openSettings() {
@@ -550,31 +1308,34 @@ function openSettings() {
 }
 function saveSettings() {
   const u = toInt($('s-uni').value), a = toInt($('s-addr').value);
-  if (u === null || u < 1 || u > 999) { $('s-err').textContent = 'Universe: от 1 до 999.'; return; }
-  if (a === null || a < 1 || a > 512) { $('s-err').textContent = 'Адрес: от 1 до 512.'; return; }
+  if (u === null || u < 1 || u > 999) { $('s-err').textContent = 'Universe: от 1 до 999.'; haptic('error'); return; }
+  if (a === null || a < 1 || a > 512) { $('s-err').textContent = 'Адрес: от 1 до 512.'; haptic('error'); return; }
   state.settings.startUni = u; state.settings.startAddr = a;
   closeLayer('settings');
   recompute();
 }
 function resetQty() {
-  state.fixtures.forEach(f => f.qty = 0);
-  progress = {}; history = [];
-  renderList();
-  recompute();
   closeLayer('settings');
+  clearAll();
 }
 function resetLib() {
   if (!libArmed) {
     libArmed = true;
     const r = $('s-reset'); r.textContent = 'Точно сбросить? Нажмите ещё раз'; r.classList.add('armed');
-    haptic('heavy');
+    haptic('warning');
     return;
   }
+  const prev = JSON.stringify(state);
   state = { fixtures: defaultFixtures(), settings: { startUni: 1, startAddr: 1 } };
-  progress = {}; history = [];
+  aux.order = [];
   closeLayer('settings');
   renderList();
-  recompute();
+  recompute(true);
+  showToast('Библиотека сброшена', 'Отменить', () => {
+    state = parseState(prev);
+    renderList();
+    recompute(true);
+  });
 }
 
 /* ---------- События ---------- */
@@ -583,18 +1344,61 @@ function setQty(f, v, inputEl) {
   if (inputEl) inputEl.value = f.qty;
   recompute();
 }
+/* удержание «+» / «−» — быстрый набор количества, со временем ускоряется */
+let holdTimer = null, holdIv = null, holdFired = false;
+function stepQty(id, d) {
+  const f = find(id); if (!f) return false;
+  const next = clamp(f.qty + d, 0, MAX_QTY);
+  if (next === f.qty) return false;
+  setQty(f, next, document.querySelector(`.qty-input[data-id="${id}"]`));
+  haptic('select');
+  return true;
+}
+function stopHold() { clearTimeout(holdTimer); clearInterval(holdIv); holdTimer = holdIv = null; }
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('.step-btn');
+  if (!b) return;
+  holdFired = false; stopHold();
+  const id = b.dataset.id, d = b.dataset.act === 'inc' ? 1 : -1;
+  holdTimer = setTimeout(() => {
+    holdFired = true;
+    let n = 0;
+    holdIv = setInterval(() => {
+      n++;
+      const step = n > 45 ? 10 : n > 20 ? 5 : 1;
+      if (!stepQty(id, d * step)) stopHold();
+    }, 80);
+  }, 400);
+});
+['pointerup', 'pointercancel', 'pointerleave', 'dragstart'].forEach(ev => document.addEventListener(ev, stopHold, true));
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.step-btn')) e.preventDefault(); });
+
+/* у цифровой клавиатуры iOS нет кнопки «Готово» — закрываем её тапом по любому месту вне полей */
+document.addEventListener('pointerdown', e => {
+  const a = document.activeElement;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !(e.target.closest && e.target.closest('input,textarea,select,label'))) a.blur();
+}, true);
+
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act, id = el.dataset.id;
   switch (act) {
-    case 'inc': case 'dec': {
-      const f = find(id); if (!f) return;
-      const inp = document.querySelector(`.qty-input[data-id="${id}"]`);
-      setQty(f, f.qty + (act === 'inc' ? 1 : -1), inp);
-      haptic('select');
+    case 'inc': case 'dec':
+      if (holdFired) { holdFired = false; return; }  // клик после удержания уже учтён
+      stepQty(id, act === 'inc' ? 1 : -1);
+      break;
+    case 'toggleCat': {
+      const c = el.dataset.cat, i = aux.collapsed.indexOf(c);
+      if (i < 0) aux.collapsed.push(c); else aux.collapsed.splice(i, 1);
+      haptic('select'); renderList(); save();
       break;
     }
+    case 'toggleUsed': aux.onlyUsed = !aux.onlyUsed; haptic('select'); renderList(); save(); break;
+    case 'setCat': $('e-cat').value = el.dataset.cat; renderChips(); haptic('select'); break;
+    case 'duplicateFixture': duplicateFixture(); break;
+    case 'copyPatch': copyPatch(); break;
+    case 'toastAction': { const fn = toastFn; hideToast(); if (fn) fn(); break; }
     case 'edit': openEdit(id); break;
     case 'add': openEdit(null); break;
     case 'saveFixture': saveFixture(); break;
@@ -603,20 +1407,41 @@ document.addEventListener('click', e => {
     case 'saveSettings': saveSettings(); break;
     case 'resetQty': resetQty(); break;
     case 'resetLib': resetLib(); break;
+    case 'openBackup': closeLayer('settings'); closeLayer('profiles'); openBackup(); break;
+    case 'copyBackup': copyText($('b-text').value, 'Код скопирован'); break;
+    case 'shareBackup': shareBackup(); break;
+    case 'importNew': importNew(); break;
+    case 'openProfiles': openProfiles(); break;
+    case 'pfSwitch': switchProfile(id); closeLayer('profiles'); break;
+    case 'pfNew': pfOpenForm('new'); break;
+    case 'pfRename': pfOpenForm('rename'); break;
+    case 'pfCancel': pfCloseForm(); break;
+    case 'pfOk': pfOk(el.dataset.v); break;
+    case 'pfDelete':
+      if (!pfDelArmed) { pfDelArmed = true; el.textContent = 'Точно удалить? Нажмите ещё раз'; el.classList.add('armed'); haptic('warning'); break; }
+      resetPfDel(); deleteProfile(prof.active); renderProfiles();
+      break;
+    case 'pasteBackup': pasteBackup(); break;
+    case 'importBackup': importBackup(); break;
     case 'openPwr': renderPwr(); openLayer('pwr'); break;
     case 'openAddr': renderAddr(); openLayer('addr'); break;
     case 'close': closeLayer(el.dataset.layer); break;
     case 'pick': pick(id); break;
+    case 'pickNext': pickNext(); break;
     case 'undo': undo(); break;
-    case 'resetProgress': progress = {}; history = []; renderAddr(); break;
+    case 'resetProgress': resetProgress(); break;
   }
 });
-// тап по затемнению закрывает шторку
-document.querySelectorAll('.sheet-wrap').forEach(w => w.addEventListener('click', e => {
-  if (e.target === w) closeLayer(w.id.replace('layer-', ''));
-}));
+// тап по затемнению закрывает шторку; свайп по затемнению не должен прокручивать страницу под ней
+document.querySelectorAll('.sheet-wrap').forEach(w => {
+  w.addEventListener('click', e => { if (e.target === w) closeLayer(w.id.replace('layer-', '')); });
+  w.addEventListener('touchmove', e => { if (e.target === w) e.preventDefault(); }, { passive: false });
+  bindSheetDrag(w);
+});
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.id === 'e-cat') renderChips();
+  if (t.id === 'q') { ui.q = t.value; renderList(); return; }
   if (t.classList && t.classList.contains('qty-input')) {
     const f = find(t.dataset.id); if (!f) return;
     const v = toInt(t.value);
@@ -635,14 +1460,69 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('focusin', e => {
-  if (e.target.classList && e.target.classList.contains('qty-input')) setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0);
+  const t = e.target;
+  if (!t.classList) return;
+  const scrollTo = () => setTimeout(() => { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 320);
+  if (t.classList.contains('qty-input')) {
+    document.body.classList.add('typing');   // прячем POWER/ADDR, пока открыта клавиатура
+    setTimeout(() => { try { t.select(); } catch (x) {} }, 0);
+    scrollTo();
+  } else if (t.closest && t.closest('.sheet') && t.matches('input,textarea')) {
+    scrollTo();
+  }
 });
-window.addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+document.addEventListener('focusout', e => {
+  if (e.target.classList && e.target.classList.contains('qty-input')) {
+    setTimeout(() => {
+      const a = document.activeElement;
+      if (!(a && a.classList && a.classList.contains('qty-input'))) document.body.classList.remove('typing');
+    }, 60);
+  }
+});
+/* Enter / «Далее» на клавиатуре: переход по полям, в последнем — сохранение */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeTop(); return; }
+  if (e.key !== 'Enter') return;
+  const t = e.target, id = t.id;
+  const nextField = { 'e-name': 'e-cat', 'e-cat': 'e-w', 'e-w': 'e-modes', 's-uni': 's-addr' };
+  if (nextField[id]) { e.preventDefault(); $(nextField[id]).focus(); }
+  else if (id === 'pf-name') { e.preventDefault(); if (pfMode === 'rename') pfOk('rename'); else t.blur(); }
+  else if (id === 'e-modes') { e.preventDefault(); saveFixture(); }
+  else if (id === 's-addr') { e.preventDefault(); saveSettings(); }
+  else if (id === 'q' || (t.classList && t.classList.contains('qty-input'))) { e.preventDefault(); t.blur(); }
+});
+function flush() { saveNow(); stopHold(); if (pushT) { clearTimeout(pushT); pushT = null; cloudSync(); } }
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) flush();
+  else { syncViewport(); if (isOpen('addr')) lockScreen(); cloudSyncSoon(); }
+});
+
+/* ---------- Иконка для «На экран Домой» (iOS) ---------- */
+function makeIcon() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 180, 180); gr.addColorStop(0, '#2A8CFF'); gr.addColorStop(1, '#0047D6');
+    g.fillStyle = gr; g.fillRect(0, 0, 180, 180);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '800 62px -apple-system, Helvetica, Arial, sans-serif'; g.fillText('DMX', 90, 78);
+    g.globalAlpha = .85; g.font = '700 28px -apple-system, Helvetica, Arial, sans-serif'; g.fillText('PRO', 90, 128);
+    const url = c.toDataURL('image/png');
+    ['apple-touch-icon', 'icon'].forEach(rel => { const l = document.createElement('link'); l.rel = rel; l.href = url; document.head.appendChild(l); });
+  } catch (e) {}
+}
 
 /* ---------- Старт ---------- */
+initTelegram();
+if (!tg) {
+  const s = document.querySelector('script[src*="telegram-web-app"]');
+  if (s) s.addEventListener('load', initTelegram);
+}
+updateProfChip(); saveProfMeta();
 renderList();
-recompute();
+recompute(true);
+setTimeout(makeIcon, 0);
 })();
 </script>
 </body>
