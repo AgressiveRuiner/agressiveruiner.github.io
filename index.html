@@ -9,7 +9,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DMX Pro">
 <meta name="format-detection" content="telephone=no">
-<title>DMX Pro Master v11 by SoloSiden</title>
+<title>DMX Pro Master v12 by SoloSiden</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script async src="qrcode.js"></script>
 <!-- async: без интернета (подвал, площадка) приложение не ждёт telegram.org и стартует сразу -->
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -179,6 +183,48 @@ body.typing .fab-group{display:none!important}
 .hrow:last-child{border-bottom:none}
 .hrow b{color:var(--blue);font-variant-numeric:tabular-nums}
 
+/* порядок патча */
+.ord-cat{background:var(--card);border-radius:14px;margin-top:12px;overflow:hidden}
+.ord-row{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;border-bottom:1px solid var(--sep);min-height:52px}
+.ord-row:last-child{border-bottom:none}
+.ord-row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord-row.head .n{font-weight:800;text-transform:uppercase;font-size:13px}
+.ord-row button.mv{width:44px;height:44px;border-radius:10px;background:var(--fill);color:var(--blue);font-size:18px;flex:none}
+.ord-row button.mv:disabled{opacity:.25}
+.ord-row .tog{width:100%;min-height:40px;text-align:left;color:var(--gray);font-size:14px;font-weight:600}
+.ord-row .tog.on{color:var(--blue)}
+
+/* фазы */
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ph{background:var(--card);border-radius:14px;padding:10px 8px;min-width:0}
+.ph h3{margin:0;font-size:13px;color:var(--gray);text-align:center}
+.ph b{display:block;text-align:center;font-size:24px;font-variant-numeric:tabular-nums}
+.ph em{display:block;text-align:center;font-style:normal;font-size:12px;color:var(--gray);margin-bottom:6px}
+.ph.over b{color:var(--red)}
+.ph div{font-size:12px;overflow-wrap:anywhere;margin-top:2px}
+
+/* DIP */
+.dip-box{margin-top:14px}
+.dip{display:inline-flex;gap:4px;background:#C62828;border-radius:10px;padding:8px 8px 4px;margin-top:8px}
+.dip span{display:flex;flex-direction:column;align-items:center;width:28px;color:#fff;font-size:11px;font-weight:700}
+.dip i{display:block;width:18px;height:40px;background:rgba(0,0,0,.35);border-radius:4px;position:relative;margin-bottom:2px}
+.dip i::after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:18px;background:#fff;border-radius:3px}
+.dip span.on i::after{bottom:auto;top:2px}
+.seg{display:flex;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+.qr-box{background:#fff;border-radius:14px;padding:8px;margin-top:12px}
+.qr-box svg{display:block;width:100%;height:auto;max-height:70vh}
+
+#print-area{display:none}
+.in-tg [data-act="printPatch"]{display:none}
+@media print{
+  body{background:#fff!important;color:#000;max-width:none;padding:0}
+  body>*{display:none!important}
+  body>#print-area{display:block!important}
+  #print-area table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px}
+  #print-area th,#print-area td{border:1px solid #999;padding:4px 6px;text-align:left}
+}
+
 [hidden]{display:none!important}
 .prof-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:2px 4px 0;padding:7px 12px;border-radius:10px;background:var(--fill);color:var(--blue);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf-row{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:12px 14px;border-bottom:1px solid var(--sep);text-align:left;font-size:17px}
@@ -240,6 +286,7 @@ body.typing .fab-group{display:none!important}
       <div id="c-name">ВЫБОР</div>
       <div id="c-addr" aria-live="polite">---</div>
       <div id="c-range"></div>
+      <div class="dip-box" id="dip-box"></div>
       <div class="a-prog">
         <div class="p-bar"><div class="p-bar-fill" id="a-bar" style="width:0;background:var(--green)"></div></div>
         <div id="a-count"></div>
@@ -285,10 +332,24 @@ body.typing .fab-group{display:none!important}
     <div class="field"><label for="s-uni">Начальный Universe</label><input id="s-uni" type="number" inputmode="numeric" min="1" max="999" enterkeyhint="next"></div>
     <div class="field"><label for="s-addr">Начальный адрес</label><input id="s-addr" type="number" inputmode="numeric" min="1" max="512" enterkeyhint="done"></div>
     <div class="err" id="s-err"></div>
+    <button class="btn plain" data-act="openOrder">⇅ Порядок патча</button>
     <button class="btn plain" data-act="resetQty">Обнулить все количества</button>
     <button class="btn plain" data-act="openBackup">Поделиться / загрузить профиль…</button>
     <button class="btn danger" id="s-reset" data-act="resetLib">Сбросить библиотеку приборов</button>
-    <div class="ver">DMX Pro Master v11 · SoloSiden</div>
+    <div class="ver">DMX Pro Master v12 · SoloSiden</div>
+  </div>
+</div>
+
+<!-- Порядок патча -->
+<div class="layer sheet-wrap" id="layer-order" role="dialog" aria-modal="true" aria-label="Порядок патча">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="bar">
+      <span></span><span class="t">Порядок патча</span>
+      <button class="link bold" data-act="close" data-layer="order">Готово</button>
+    </div>
+    <div class="who">Адреса идут сверху вниз. После перестановки отметки адресации сбросятся у приборов, чей адрес изменился.</div>
+    <div id="ord-list"></div>
   </div>
 </div>
 
@@ -331,12 +392,17 @@ body.typing .fab-group{display:none!important}
     </div>
     <div class="err" id="b-err"></div>
     <button class="btn plain" data-act="copyBackup">📋 Скопировать код</button>
+    <button class="btn plain" data-act="showQr">▦ Показать QR-код</button>
+    <div id="qr-box" class="qr-box" hidden></div>
+    <div class="who" id="qr-hint" hidden>Наведите камеру другого телефона. Приложение откроется в браузере с этим кодом, останется нажать «Загрузить как новый профиль».</div>
     <button class="btn plain" id="b-share" data-act="shareBackup" hidden>Поделиться…</button>
     <button class="btn plain" data-act="pasteBackup">Вставить из буфера</button>
     <button class="btn primary" data-act="importNew">Загрузить как новый профиль</button>
     <button class="btn plain" data-act="importBackup">Заменить текущий профиль</button>
   </div>
 </div>
+
+<div id="print-area"></div>
 
 <script>
 (function () {
@@ -379,6 +445,7 @@ function initTelegram() {
   inTg = !!((tg.platform && tg.platform !== 'unknown') || tg.initData);
   if (inTg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
+    document.body.classList.add('in-tg');
     try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
     try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
     try { if (tg.BackButton) tg.BackButton.onClick(closeTop); } catch (e) {}
@@ -456,28 +523,36 @@ function sanitizeFixture(f) {
     name, w, modes, mode, qty: clamp(toInt(f.qty) || 0, 0, MAX_QTY)
   };
 }
+/* startUni/startAddr + порядок групп (catOrder) и группы, начинающиеся с нового Universe (newUni) */
+function mkSettings(st) {
+  st = st || {};
+  const names = a => [...new Set((Array.isArray(a) ? a : []).filter(c => typeof c === 'string' && c).map(c => c.slice(0, 24)))].slice(0, MAX_FIXTURES);
+  return {
+    startUni: clamp(toInt(st.startUni) || 1, 1, 999), startAddr: clamp(toInt(st.startAddr) || 1, 1, 512),
+    catOrder: names(st.catOrder), newUni: names(st.newUni)
+  };
+}
 function parseState(raw) {
   const s = JSON.parse(raw);
   if (!s || !Array.isArray(s.fixtures)) return null;
   const seen = new Set();
   const fixtures = s.fixtures.map(sanitizeFixture).filter(f => f && !seen.has(f.id) && seen.add(f.id)).slice(0, MAX_FIXTURES);
-  const st = s.settings || {};
-  return { fixtures, settings: { startUni: clamp(toInt(st.startUni) || 1, 1, 999), startAddr: clamp(toInt(st.startAddr) || 1, 1, 512) } };
+  return { fixtures, settings: mkSettings(s.settings) };
 }
 function load() {
   try {
     const raw = store.get(KEY);
     if (raw) { const s = parseState(raw); if (s) return s; }
   } catch (e) {}
-  return { fixtures: defaultFixtures(), settings: { startUni: 1, startAddr: 1 } };
+  return { fixtures: defaultFixtures(), settings: mkSettings() };
 }
 let state = load();
 
 /* Состояние интерфейса и прогресс адресации — отдельно, чтобы не ломать формат библиотеки.
    order — ключи уже адресованных строк патча, последние сверху. */
-const aux = { order: [], collapsed: [], onlyUsed: false, mig10: false };
+const aux = { order: [], collapsed: [], onlyUsed: false, mig10: false, dip: false, dipM1: false };
 function loadAux() {
-  aux.order = []; aux.collapsed = []; aux.onlyUsed = false; aux.mig10 = false;
+  aux.order = []; aux.collapsed = []; aux.onlyUsed = false; aux.mig10 = false; aux.dip = false; aux.dipM1 = false;
   try {
     const a = JSON.parse(store.get(AUX_KEY) || 'null');
     if (!a) return;
@@ -485,6 +560,7 @@ function loadAux() {
     if (Array.isArray(a.collapsed)) aux.collapsed = a.collapsed.filter(k => typeof k === 'string').slice(0, 100);
     aux.onlyUsed = !!a.onlyUsed;
     aux.mig10 = !!a.mig10;
+    aux.dip = !!a.dip; aux.dipM1 = !!a.dipM1;
   } catch (e) {}
 }
 const ui = { q: '' };
@@ -706,7 +782,7 @@ function pfOk(v) {
   const name = $('pf-name').value.trim().slice(0, 24);
   if (!name) { showToast('Введите название'); haptic('error'); return; }
   if (v === 'rename') renameProfile(name);
-  else if (!createProfile(name, { fixtures: v === 'base' ? defaultFixtures() : [], settings: { startUni: 1, startAddr: 1 } })) return;
+  else if (!createProfile(name, { fixtures: v === 'base' ? defaultFixtures() : [], settings: mkSettings() })) return;
   pfCloseForm(); renderProfiles();
   if (v !== 'rename') closeLayer('profiles');
 }
@@ -723,22 +799,26 @@ function groups() {
   state.fixtures.forEach(f => { if (!m.has(f.cat)) m.set(f.cat, []); m.get(f.cat).push(f); });
   // фиксированный порядок типовых групп, свои категории — после них в порядке появления
   const rank = c => { const i = CATS.indexOf(c); return i < 0 ? CATS.length - 1.5 : i; };
-  return new Map([...m.entries()].sort((a, b) => rank(a[0]) - rank(b[0])));
+  const own = state.settings.catOrder || [];
+  const pos = c => { const i = own.indexOf(c); return i < 0 ? own.length + 1 : i; };
+  return new Map([...m.entries()].sort((a, b) => pos(a[0]) - pos(b[0]) || rank(a[0]) - rank(b[0])));
 }
 
 /* ---------- Расчёт патча ---------- */
-let patch = [], totalW = 0, truncated = false;
+let patch = [], totalW = 0, truncated = false, overflowed = false;
 function computePatch() {
   const res = [];
-  truncated = false;
+  truncated = false; overflowed = false;
+  const newUni = state.settings.newUni || [];
   let u = state.settings.startUni, a = state.settings.startAddr;
   outer:
-  for (const items of groups().values()) {
+  for (const [cat, items] of groups()) {
+    if (newUni.includes(cat) && res.length && a > 1 && items.some(f => f.qty > 0)) { u++; a = 1; }
     for (const f of items) {
       const ch = f.mode;
       for (let i = 1; i <= f.qty; i++) {
         if (res.length >= MAX_ROWS) { truncated = true; break outer; }
-        if (a + ch - 1 > 512) { u++; a = 1; }  // прибор не делится между универсами
+        if (a + ch - 1 > 512) { u++; a = 1; overflowed = true; }  // прибор не делится между универсами
         res.push({ fid: f.id, name: f.name, i, u, a, ch });
         a += ch;
       }
@@ -846,7 +926,7 @@ function renderResults() {
   patch.forEach(p => { if (!byU.has(p.u)) byU.set(p.u, []); byU.get(p.u).push(p); });
   const totalCh = patch.reduce((s, p) => s + p.ch, 0);
   let html = `<div class="summary"><div><b>${patch.length}</b><span>приборов</span></div><div><b>${totalCh}</b><span>каналов</span></div><div><b>${byU.size}</b><span>Universe</span></div></div>`;
-  if (byU.size > 1) html += '<div class="note">Прибор не может делиться между универсами — не поместившиеся приборы перенесены в следующий Universe.</div>';
+  if (overflowed) html += '<div class="note">Прибор не может делиться между универсами — не поместившиеся приборы перенесены в следующий Universe.</div>';
   [...byU.keys()].sort((a, b) => a - b).forEach(u => {
     const rows = byU.get(u);
     const end = Math.max(...rows.map(p => p.a + p.ch - 1));
@@ -856,7 +936,10 @@ function renderResults() {
       <div class="plist">${rows.map(p => `<div class="prow"><span>${esc(p.name)} #${p.i}</span><span class="paddr"><b>${p.a}</b><small>–${p.a + p.ch - 1}</small></span></div>`).join('')}</div>`;
   });
   if (truncated) html += `<div class="note">Показаны первые ${MAX_ROWS} приборов.</div>`;
-  html += '<button class="btn plain" data-act="copyPatch" style="margin-top:20px">📋 Скопировать патч</button>';
+  html += '<button class="btn plain" data-act="openOrder" style="margin-top:20px">⇅ Порядок патча</button>';
+  html += '<button class="btn plain" data-act="copyPatch">📋 Скопировать патч</button>';
+  html += '<button class="btn plain" data-act="exportCsv">📄 Патч-лист CSV</button>';
+  if (!inTg) html += '<button class="btn plain" data-act="printPatch">🖨 Печать / PDF</button>';
   html += '<button class="link-red" data-act="resetQty">Очистить все вычисления</button>';
   res.innerHTML = html;
 }
@@ -876,6 +959,8 @@ function renderAddr() {
   $('c-addr').textContent = cur ? cur.a : '---';
   $('c-range').textContent = cur ? `${cur.a}–${cur.a + cur.ch - 1} · ${cur.ch} CH` : '';
   $('uni-info-box').innerHTML = cur ? `<span class="badge">UNIVERSE ${cur.u}</span>` : '';
+
+  renderDip(cur);
 
   const total = patch.length, done = history.length;
   $('a-count').textContent = total ? `Адресовано ${done} из ${total}` : '';
@@ -900,6 +985,19 @@ function renderAddr() {
   $('history-content').innerHTML = history.slice(0, 5).map(i =>
     `<div class="hrow"><span>${esc(i.name)} #${i.i}</span><b>U${i.u} : ${i.a}</b></div>`).join('')
     || '<div style="color:var(--gray);font-size:14px;padding:6px 0">Пока пусто</div>';
+}
+function renderDip(cur) {
+  let h = `<button class="chip${aux.dip ? ' on' : ''}" data-act="toggleDip" aria-pressed="${aux.dip}">DIP-переключатели</button>`;
+  if (aux.dip) {
+    h += `<div class="seg"><button class="chip${aux.dipM1 ? '' : ' on'}" data-act="dipBase" data-v="0">DIP = адрес</button><button class="chip${aux.dipM1 ? ' on' : ''}" data-act="dipBase" data-v="1">адрес − 1</button></div>`;
+    if (cur) {
+      const v = cur.a - (aux.dipM1 ? 1 : 0);
+      const bits = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      if (v > 511) h += '<div class="who">Адрес 512 не набрать на 9 переключателях.</div>';
+      else h += `<div class="dip" role="img" aria-label="Включить: ${bits.filter(i => v >> i & 1).map(i => i + 1).join(', ') || 'ничего'}">` + bits.map(i => `<span class="${v >> i & 1 ? 'on' : ''}"><i></i>${i + 1}</span>`).join('') + '</div><div class="who">Вверх — ON</div>';
+    }
+  }
+  $('dip-box').innerHTML = h;
 }
 function pick(fid) {
   const d = progress[fid] || 0;
@@ -935,13 +1033,33 @@ function resetProgress() {
 }
 
 /* ---------- Нагрузка ---------- */
+/* Прибор целиком садится на одну фазу: от самых мощных к слабым, каждый — на наименее загруженную */
+function phaseSplit() {
+  const watts = new Map(state.fixtures.map(f => [f.id, f.w]));
+  const phases = [0, 1, 2].map(() => ({ w: 0, items: new Map() }));
+  const of = new Array(patch.length);
+  patch.map((p, i) => [watts.get(p.fid) || 0, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([w, i]) => {
+    let k = 0;
+    if (phases[1].w < phases[k].w) k = 1;
+    if (phases[2].w < phases[k].w) k = 2;
+    phases[k].w += w;
+    phases[k].items.set(patch[i].name, (phases[k].items.get(patch[i].name) || 0) + 1);
+    of[i] = k + 1;
+  });
+  return { phases, of };
+}
 function renderPwr() {
   const kw = totalW / 1000;
-  const amps = Math.round(totalW / 230), perPhase = Math.round(totalW / 3 / 230);
+  const amps = Math.round(totalW / 230);
+  const split = phaseSplit();
+  const maxPhase = Math.round(Math.max(...split.phases.map(p => p.w)) / 230);
   $('pwr-kw').textContent = kw.toFixed(1) + ' кВт';
-  $('pwr-a').textContent = `${amps} А (230 В) · ≈${perPhase} А на фазу`;
+  $('pwr-a').textContent = `${amps} А (230 В) · до ${maxPhase} А на фазу`;
   $('pwr-card').className = 'pwr-box ' + (kw > 35 ? 'pwr-red' : kw > 15 ? 'pwr-orange' : 'pwr-green');
   let h = '';
+  if (totalW > 0) h += '<div class="phases">' + split.phases.map((p, i) =>
+    `<div class="ph${p.w / 230 > 32 ? ' over' : ''}"><h3>L${i + 1}</h3><b>${Math.round(p.w / 230)} А</b><em>${(p.w / 1000).toFixed(2)} кВт</em>${[...p.items].map(([n, c]) => `<div>${esc(n)} ×${c}</div>`).join('')}</div>`).join('') + '</div>'
+    + '<div class="who">Расчёт по 230 В, без учёта cos φ и пусковых токов. Красным — больше 32 А на фазу.</div>';
   if (totalW > 0) h += `<div class="info-card"><b>32A CEE:</b> ${Math.ceil(totalW / 15000)} шт</div>`;
   if (totalW > 15000) h += `<div class="info-card"><b>63A CEE:</b> ${Math.ceil(totalW / 35000)} шт</div>`;
   if (totalW > 35000) h += `<div class="info-card"><b>125A CEE:</b> ${Math.ceil(totalW / 70000)} шт</div>`;
@@ -1211,6 +1329,111 @@ function patchText() {
 }
 function copyPatch() { const t = patchText(); if (t) copyText(t, 'Патч скопирован'); }
 
+/* ---------- Порядок патча ---------- */
+function orderItems(items) { const used = items.filter(f => f.qty > 0); return used.length ? used : items; }
+function renderOrder() {
+  const g = [...groups()];
+  const mv = (act, v, d, off, label) => `<button class="mv" data-act="${act}" ${v} data-v="${d}"${off ? ' disabled' : ''} aria-label="${label}">${d < 0 ? '↑' : '↓'}</button>`;
+  $('ord-list').innerHTML = g.map(([cat, items], ci) => {
+    const list = orderItems(items), nu = state.settings.newUni.includes(cat), c = `data-cat="${esc(cat)}"`;
+    return `<div class="ord-cat"><div class="ord-row head"><span class="n">${esc(cat)}</span>${mv('moveCat', c, -1, ci === 0, 'Группу выше')}${mv('moveCat', c, 1, ci === g.length - 1, 'Группу ниже')}</div>`
+      + `<div class="ord-row"><button class="tog${nu ? ' on' : ''}" data-act="toggleNewUni" ${c} aria-pressed="${nu}">${nu ? '☑' : '☐'} Начинать с нового Universe</button></div>`
+      + list.map((f, i) => `<div class="ord-row"><span class="n">${esc(f.name)}${f.qty ? ' × ' + f.qty : ''}</span>${mv('moveFix', `data-id="${f.id}"`, -1, i === 0, 'Выше')}${mv('moveFix', `data-id="${f.id}"`, 1, i === list.length - 1, 'Ниже')}</div>`).join('') + '</div>';
+  }).join('') || '<div class="empty">Нет приборов.</div>';
+}
+function orderChanged() { haptic('select'); renderList(); renderOrder(); recompute(true); }
+function moveCat(cat, d) {
+  const names = [...groups().keys()];
+  const i = names.indexOf(cat), j = i + d;
+  if (i < 0 || j < 0 || j >= names.length) return;
+  [names[i], names[j]] = [names[j], names[i]];
+  state.settings.catOrder = names;
+  orderChanged();
+}
+function moveFix(id, d) {
+  const f = find(id); if (!f) return;
+  const list = orderItems(groups().get(f.cat) || []);
+  const other = list[list.indexOf(f) + d]; if (!other) return;
+  const a = state.fixtures.indexOf(f), b = state.fixtures.indexOf(other);
+  state.fixtures[a] = other; state.fixtures[b] = f;
+  orderChanged();
+}
+function toggleNewUni(cat) {
+  const a = state.settings.newUni, i = a.indexOf(cat);
+  if (i < 0) a.push(cat); else a.splice(i, 1);
+  orderChanged();
+}
+
+/* ---------- Патч-лист ---------- */
+function patchRows() {
+  const byId = new Map(state.fixtures.map(f => [f.id, f]));
+  const { of } = phaseSplit();
+  return patch.map((p, i) => { const f = byId.get(p.fid); return [p.u, p.a, p.a + p.ch - 1, p.ch, p.name, p.i, f.cat, f.w, 'L' + of[i]]; });
+}
+const PATCH_HEAD = ['Universe', 'Адрес', 'Конец', 'CH', 'Прибор', '№', 'Группа', 'Вт', 'Фаза'];
+function csvText() {
+  // кавычки по правилам CSV; значения, похожие на формулы, экранируются апострофом (названия могут прийти из чужого кода)
+  const cell = v => { let t = String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[";\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  return [PATCH_HEAD, ...patchRows()].map(r => r.map(cell).join(';')).join('\r\n');
+}
+function exportCsv() {
+  if (!patch.length) return;
+  const text = csvText();
+  const name = 'patch-' + new Date().toISOString().slice(0, 10) + '.csv';
+  const blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
+  const download = () => {
+    if (inTg) return copyText(text, 'CSV скопирован — вставьте в таблицу');   // в Telegram скачивание файлов не работает
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    showToast('Файл ' + name + ' сохранён');
+  };
+  const touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  try {
+    const f = new File([blob], name, { type: 'text/csv' });
+    if (touch && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f] }).catch(e => { if (e && e.name !== 'AbortError') download(); });
+      return;
+    }
+  } catch (e) {}
+  download();
+}
+function buildPrint() {
+  const rows = patchRows();
+  const unis = [...new Set(rows.map(r => r[0]))];
+  $('print-area').innerHTML = `<h2>${esc(curProf().name)} — патч-лист</h2><p>${new Date().toLocaleDateString('ru-RU')} · приборов: ${patch.length} · ${(totalW / 1000).toFixed(1)} кВт</p>`
+    + unis.map(u => `<h3>Universe ${u}</h3><table><tr>${PATCH_HEAD.slice(1).map(h => `<th>${h}</th>`).join('')}</tr>`
+      + rows.filter(r => r[0] === u).map(r => `<tr>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') + '</table>').join('');
+}
+function printPatch() { if (!patch.length) return; buildPrint(); window.print(); }
+window.addEventListener('beforeprint', () => { if (patch.length) buildPrint(); });
+
+/* ---------- QR-код профиля ---------- */
+const APP_URL = location.protocol === 'https:' || location.protocol === 'http:' ? location.origin + location.pathname : 'https://agressiveruiner.github.io/';
+function hideQr() { $('qr-box').hidden = $('qr-hint').hidden = true; $('qr-box').innerHTML = ''; }
+function showQr() {
+  if (!window.qrcode) return showToast('QR-модуль не загрузился — проверьте связь');
+  try {
+    const q = window.qrcode(0, 'L');
+    q.addData(APP_URL + '#p=' + exportCode());
+    q.make();
+    $('qr-box').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+    $('qr-box').hidden = $('qr-hint').hidden = false;
+    $('qr-box').scrollIntoView({ block: 'nearest' });
+  } catch (e) { hideQr(); showToast('Профиль слишком большой для QR — отправьте код текстом'); }
+}
+/* открыли по ссылке из QR: только показываем код, загрузку подтверждает человек */
+function readLink() {
+  const m = location.hash.match(/^#p=(DMX1:[A-Za-z0-9_-]+)$/);
+  if (!m) return;
+  try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  stack.slice().forEach(closeLayer);
+  openBackup();
+  $('b-text').value = m[1];
+  showToast('Получен профиль — нажмите «Загрузить как новый»');
+}
+
 /* ---------- Код профиля: поделиться / загрузить ---------- */
 const toB64 = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64 = b => { b = b.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; return decodeURIComponent(escape(atob(b))); };
@@ -1218,7 +1441,8 @@ function exportCode() {
   return 'DMX1:' + toB64(JSON.stringify({
     v: 1, n: curProf().name,
     f: state.fixtures.map(f => [f.cat, f.name, f.w, f.modes]),
-    s: [state.settings.startUni, state.settings.startAddr]
+    s: [state.settings.startUni, state.settings.startAddr],
+    o: state.settings.catOrder, nu: state.settings.newUni
   }));
 }
 /* принимает код DMX1:… или старый JSON-формат (v9/v10) */
@@ -1232,7 +1456,7 @@ function parseAny(raw) {
     return {
       name: String(p.n || '').slice(0, 24),
       fixtures: p.f.map(a => Array.isArray(a) ? sanitizeFixture({ cat: a[0], name: a[1], w: a[2], modes: a[3] }) : null).filter(Boolean).slice(0, MAX_FIXTURES),
-      settings: { startUni: clamp(toInt(st[0]) || 1, 1, 999), startAddr: clamp(toInt(st[1]) || 1, 1, 512) }
+      settings: mkSettings({ startUni: st[0], startAddr: st[1], catOrder: p.o, newUni: p.nu })
     };
   }
   const s2 = parseState(raw);
@@ -1242,6 +1466,7 @@ function openBackup() {
   $('b-text').value = exportCode();
   $('b-err').textContent = '';
   $('b-share').hidden = !navigator.share;
+  hideQr();
   openLayer('backup');
 }
 async function pasteBackup() {
@@ -1326,7 +1551,7 @@ function resetLib() {
     return;
   }
   const prev = JSON.stringify(state);
-  state = { fixtures: defaultFixtures(), settings: { startUni: 1, startAddr: 1 } };
+  state = { fixtures: defaultFixtures(), settings: mkSettings() };
   aux.order = [];
   closeLayer('settings');
   renderList();
@@ -1398,6 +1623,15 @@ document.addEventListener('click', e => {
     case 'setCat': $('e-cat').value = el.dataset.cat; renderChips(); haptic('select'); break;
     case 'duplicateFixture': duplicateFixture(); break;
     case 'copyPatch': copyPatch(); break;
+    case 'exportCsv': exportCsv(); break;
+    case 'printPatch': printPatch(); break;
+    case 'showQr': showQr(); break;
+    case 'openOrder': closeLayer('settings'); renderOrder(); openLayer('order'); break;
+    case 'moveCat': moveCat(el.dataset.cat, +el.dataset.v); break;
+    case 'moveFix': moveFix(id, +el.dataset.v); break;
+    case 'toggleNewUni': toggleNewUni(el.dataset.cat); break;
+    case 'toggleDip': aux.dip = !aux.dip; haptic('select'); save(); renderAddr(); break;
+    case 'dipBase': aux.dipM1 = el.dataset.v === '1'; haptic('select'); save(); renderAddr(); break;
     case 'toastAction': { const fn = toastFn; hideToast(); if (fn) fn(); break; }
     case 'edit': openEdit(id); break;
     case 'add': openEdit(null); break;
@@ -1525,6 +1759,13 @@ updateProfChip(); saveProfMeta();
 renderList();
 recompute(true);
 setTimeout(makeIcon, 0);
+
+/* ---------- Ссылка из QR и офлайн-кэш ---------- */
+window.addEventListener('hashchange', readLink);
+readLink();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 })();
 </script>
 </body>
