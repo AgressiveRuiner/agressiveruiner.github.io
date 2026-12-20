@@ -1376,7 +1376,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
 /* у цифровой клавиатуры iOS нет кнопки «Готово» — закрываем её тапом по любому месту вне полей */
 document.addEventListener('pointerdown', e => {
   const a = document.activeElement;
-  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !(e.target.closest && e.target.closest('input,textarea,select,label'))) a.blur();
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !(e.target.closest && e.target.closest('input,textarea,select,label,button,[data-act]'))) a.blur();
 }, true);
 
 document.addEventListener('click', e => {
@@ -1434,7 +1434,9 @@ document.addEventListener('click', e => {
 });
 // тап по затемнению закрывает шторку; свайп по затемнению не должен прокручивать страницу под ней
 document.querySelectorAll('.sheet-wrap').forEach(w => {
-  w.addEventListener('click', e => { if (e.target === w) closeLayer(w.id.replace('layer-', '')); });
+  let downOnBackdrop = false;
+  w.addEventListener('pointerdown', e => { downOnBackdrop = e.target === w; });
+  w.addEventListener('click', e => { if (e.target === w && downOnBackdrop) closeLayer(w.id.replace('layer-', '')); downOnBackdrop = false; });
   w.addEventListener('touchmove', e => { if (e.target === w) e.preventDefault(); }, { passive: false });
   bindSheetDrag(w);
 });
