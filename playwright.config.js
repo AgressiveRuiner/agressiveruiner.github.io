@@ -4,6 +4,7 @@ module.exports = {
   fullyParallel: true,
   use: {
     baseURL: 'http://localhost:8123',
+    locale: 'ru-RU',
     viewport: { width: 390, height: 844 },
     serviceWorkers: 'block',
     actionTimeout: 4000

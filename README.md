@@ -1,5 +1,7 @@
 ![DMX Master](docs/banner.svg)
 
+**English** · [Русский](README.ru.md) · [Română](README.ro.md)
+
 ### [Open the app](https://agressiveruiner.github.io/)
 
 A pocket assistant for lighting technicians. Enter how many of each fixture you have on site, and the app assigns the DMX addresses, works out the power load and walks you through addressing one fixture at a time.
@@ -8,7 +10,7 @@ A pocket assistant for lighting technicians. Enter how many of each fixture you 
 | :---: | :---: | :---: |
 | ![Fixture list with quantities](docs/main.png) | ![Large DMX address and a button for the next fixture](docs/address.png) | ![Total power and current on three phases](docs/power.png) |
 
-The app interface is in Russian.
+The interface is in English, Russian and Romanian. It follows the language of your phone; choose another one in the settings.
 
 ## Features
 

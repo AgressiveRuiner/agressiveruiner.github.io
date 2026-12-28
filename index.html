@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DMX Master">
 <meta name="format-detection" content="telephone=no">
-<title>DMX Master v14 by AgressiveRuiner</title>
+<title>DMX Master v15 by AgressiveRuiner</title>
 <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -378,11 +378,12 @@ body.typing .fab-group{display:none!important}
     <div class="field"><label for="s-uni">Начальный Universe</label><input id="s-uni" type="number" inputmode="numeric" min="1" max="999" enterkeyhint="next"></div>
     <div class="field"><label for="s-addr">Начальный адрес</label><input id="s-addr" type="number" inputmode="numeric" min="1" max="512" enterkeyhint="done"></div>
     <div class="err" id="s-err"></div>
+    <div class="field"><label id="s-lang">Язык</label><div class="seg" style="margin-bottom:14px" role="group" aria-labelledby="s-lang"><button class="chip" data-act="lang" data-v="ru" lang="ru">Русский</button><button class="chip" data-act="lang" data-v="en" lang="en">English</button><button class="chip" data-act="lang" data-v="ro" lang="ro">Română</button></div></div>
     <button class="btn plain" data-act="openOrder"><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg>Порядок патча</button>
     <button class="btn plain" data-act="resetQty">Обнулить все количества</button>
     <button class="btn plain" data-act="openBackup">Поделиться / загрузить профиль…</button>
     <button class="btn danger" id="s-reset" data-act="resetLib">Сбросить библиотеку приборов</button>
-    <div class="ver">DMX Master v14<a class="by" href="https://agressiveruiner.github.io/me/" target="_blank" rel="noopener">Сделано <b>AgressiveRuiner</b></a></div>
+    <div class="ver">DMX Master v15<a class="by" href="https://agressiveruiner.github.io/me/" target="_blank" rel="noopener">Сделано <b>AgressiveRuiner</b></a></div>
   </div>
 </div>
 
@@ -459,6 +460,211 @@ let tg = null, inTg = false;
 const $ = id => document.getElementById(id);
 const rootEl = document.documentElement;
 
+/* ---------- Язык ----------
+   Ключ — русский текст, дальше английский и румынский. Разметка остаётся русской и переводится на месте. */
+const TR = {
+  'Профили': ['Profiles', 'Profiluri'],
+  'Настройки': ['Settings', 'Setări'],
+  'Поиск прибора': ['Search fixtures', 'Caută aparat'],
+  'Выбранные': ['Selected', 'Selectate'],
+  'Новый прибор': ['New fixture', 'Aparat nou'],
+  'Сделано': ['Made by', 'Creat de'],
+  'Нагрузка': ['Power load', 'Consum'],
+  'Закрыть': ['Close', 'Închide'],
+  '0 кВт': ['0 kW', '0 kW'],
+  '0 А': ['0 A', '0 A'],
+  'Адресация': ['Addressing', 'Adresare'],
+  'Отменить': ['Undo', 'Anulează'],
+  'Готово': ['Done', 'Gata'],
+  'ВЫБОР': ['SELECT', 'ALEGE'],
+  'Далее': ['Next', 'Următorul'],
+  'История (Last 5):': ['History (last 5):', 'Istoric (ultimele 5):'],
+  'Сбросить прогресс': ['Reset progress', 'Resetează progresul'],
+  'Прибор': ['Fixture', 'Aparat'],
+  'Отмена': ['Cancel', 'Renunță'],
+  'Сохранить': ['Save', 'Salvează'],
+  'Название': ['Name', 'Nume'],
+  'Категория': ['Category', 'Categorie'],
+  'Мощность, Вт': ['Power, W', 'Putere, W'],
+  'Режимы (каналы)': ['Modes (channels)', 'Moduri (canale)'],
+  'Через запятую. Каждое число — количество каналов (1–512).': ['Separated by commas. Each number is a channel count (1–512).', 'Separate prin virgulă. Fiecare număr este un număr de canale (1–512).'],
+  'Дублировать прибор': ['Duplicate fixture', 'Duplică aparatul'],
+  'Удалить прибор': ['Delete fixture', 'Șterge aparatul'],
+  'Начальный Universe': ['Starting universe', 'Universul de început'],
+  'Начальный адрес': ['Starting address', 'Adresa de început'],
+  'Язык': ['Language', 'Limba'],
+  'Порядок патча': ['Patch order', 'Ordinea patch-ului'],
+  'Обнулить все количества': ['Set all quantities to zero', 'Adu toate cantitățile la zero'],
+  'Поделиться / загрузить профиль…': ['Share / load a profile…', 'Trimite / încarcă un profil…'],
+  'Сбросить библиотеку приборов': ['Reset the fixture library', 'Resetează biblioteca de aparate'],
+  'Название профиля': ['Profile name', 'Numele profilului'],
+  'Например: Иван, Клуб, Выезд': ['For example: John, Club, Tour', 'De exemplu: Ion, Club, Deplasare'],
+  'Новый профиль': ['New profile', 'Profil nou'],
+  'Переименовать текущий': ['Rename the current one', 'Redenumește profilul curent'],
+  'Удалить текущий профиль': ['Delete the current profile', 'Șterge profilul curent'],
+  'Поделиться профилем': ['Share the profile', 'Trimite profilul'],
+  'Код профиля': ['Profile code', 'Codul profilului'],
+  'Код текущего профиля': ['Code of the current profile', 'Codul profilului curent'],
+  'Скопируйте код и отправьте человеку в чат. Он вставит его сюда и нажмёт «Загрузить как новый профиль». Приборы, мощности и режимы переедут, количества — нет.': ['Copy the code and send it to someone in a chat. They paste it here and press “Load as a new profile”. Fixtures, wattages and modes are transferred, quantities are not.', 'Copiați codul și trimiteți-l cuiva pe chat. Persoana îl lipește aici și apasă „Încarcă drept profil nou”. Aparatele, puterile și modurile se transferă, cantitățile nu.'],
+  'Скопировать код': ['Copy the code', 'Copiază codul'],
+  'Показать QR-код': ['Show the QR code', 'Arată codul QR'],
+  'Наведите камеру другого телефона. Приложение откроется в браузере с этим кодом, останется нажать «Загрузить как новый профиль».': ['Point another phone\'s camera at it. The app opens in the browser with this code, then press “Load as a new profile”.', 'Îndreptați camera altui telefon. Aplicația se deschide în browser cu acest cod, apoi apăsați „Încarcă drept profil nou”.'],
+  'Поделиться…': ['Share…', 'Trimite…'],
+  'Вставить из буфера': ['Paste from the clipboard', 'Lipește din clipboard'],
+  'Загрузить как новый профиль': ['Load as a new profile', 'Încarcă drept profil nou'],
+  'Заменить текущий профиль': ['Replace the current profile', 'Înlocuiește profilul curent'],
+  'Профиль': ['Profile', 'Profil'],
+  'Основной': ['Main', 'Principal'],
+  'Профиль обновлён из облака': ['Profile updated from the cloud', 'Profil actualizat din cloud'],
+  'Профиль: {0}': ['Profile: {0}', 'Profil: {0}'],
+  'Не более {0} профилей': ['No more than {0} profiles', 'Cel mult {0} profiluri'],
+  'Профиль «{0}» удалён': ['Profile “{0}” deleted', 'Profilul „{0}” a fost șters'],
+  '{0} приб.': ['{0} fixt.', '{0} ap.'],
+  'Аккаунт Telegram: {0}': ['Telegram account: {0}', 'Cont Telegram: {0}'],
+  'Синхронизация…': ['Syncing…', 'Se sincronizează…'],
+  'Профили синхронизируются с вашим аккаунтом Telegram': ['Profiles sync with your Telegram account', 'Profilurile se sincronizează cu contul dvs. Telegram'],
+  'Нет связи с облаком Telegram — всё сохранено на этом устройстве': ['No connection to the Telegram cloud. Everything is saved on this device', 'Fără legătură cu cloudul Telegram. Totul este salvat pe acest dispozitiv'],
+  'Облако недоступно (откройте приложение через бота) — профили хранятся только на этом устройстве': ['The cloud is unavailable (open the app through the bot). Profiles are kept on this device only', 'Cloudul nu este disponibil (deschideți aplicația prin bot). Profilurile sunt păstrate doar pe acest dispozitiv'],
+  'Точно удалить? Нажмите ещё раз': ['Really delete? Press again', 'Sigur ștergeți? Apăsați din nou'],
+  'Сохранить имя': ['Save the name', 'Salvează numele'],
+  'Создать с базовой библиотекой': ['Create with the basic library', 'Creează cu biblioteca de bază'],
+  'Создать пустой': ['Create an empty one', 'Creează unul gol'],
+  'Введите название': ['Enter a name', 'Introduceți un nume'],
+  'Режим': ['Mode', 'Mod'],
+  'Изменить': ['Edit', 'Modifică'],
+  'Меньше': ['Less', 'Mai puțin'],
+  'Количество': ['Quantity', 'Cantitate'],
+  'Больше': ['More', 'Mai mult'],
+  'Вт': ['W', 'W'],
+  'кВт': ['kW', 'kW'],
+  'А': ['A', 'A'],
+  '{0} шт': ['{0} pcs', '{0} buc.'],
+  'Библиотека пуста.': ['The library is empty.', 'Biblioteca este goală.'],
+  'Добавьте первый прибор.': ['Add your first fixture.', 'Adăugați primul aparat.'],
+  'Нет выбранных приборов.': ['No fixtures selected.', 'Niciun aparat selectat.'],
+  'Ничего не найдено.': ['Nothing found.', 'Nu s-a găsit nimic.'],
+  'Укажите количество приборов — здесь появится патч, а кнопки POWER и ADDR откроют нагрузку и адресацию.': ['Set the fixture quantities and the patch appears here. The POWER and ADDR buttons open the load and the addressing.', 'Indicați cantitățile și patch-ul apare aici. Butoanele POWER și ADDR deschid consumul și adresarea.'],
+  'приборов': ['fixtures', 'aparate'],
+  'каналов': ['channels', 'canale'],
+  'Прибор не может делиться между универсами — не поместившиеся приборы перенесены в следующий Universe.': ['A fixture cannot be split between universes, so those that did not fit moved to the next one.', 'Un aparat nu poate fi împărțit între universuri, așa că cele care nu au încăput au trecut în următorul.'],
+  'закреплён': ['locked', 'blocat'],
+  'Показаны первые {0} приборов.': ['The first {0} fixtures are shown.', 'Sunt afișate primele {0} aparate.'],
+  'Скопировать патч': ['Copy the patch', 'Copiază patch-ul'],
+  'Патч-лист CSV': ['CSV patch sheet', 'Lista de patch CSV'],
+  'Печать / PDF': ['Print / PDF', 'Tipărire / PDF'],
+  'Очистить все вычисления': ['Clear all calculations', 'Șterge toate calculele'],
+  'Адреса закреплены': ['Addresses are locked', 'Adresele sunt blocate'],
+  'Адреса не закреплены': ['Addresses are not locked', 'Adresele nu sunt blocate'],
+  'Адресованные приборы не сдвигаются, новые встают на свободные адреса.': ['Addressed fixtures stay put, new ones take free addresses.', 'Aparatele adresate rămân pe loc, cele noi ocupă adrese libere.'],
+  'При изменении количества адреса могут сдвинуться.': ['Addresses may shift when quantities change.', 'Adresele se pot deplasa când se schimbă cantitățile.'],
+  'Адресовано {0} из {1}': ['Addressed {0} of {1}', 'Adresate {0} din {1}'],
+  'Далее: {0}': ['Next: {0}', 'Următorul: {0}'],
+  'Все приборы адресованы': ['All fixtures are addressed', 'Toate aparatele sunt adresate'],
+  'Нет приборов': ['No fixtures', 'Niciun aparat'],
+  'Пока пусто': ['Nothing yet', 'Încă nimic'],
+  'DIP-переключатели': ['DIP switches', 'Comutatoare DIP'],
+  'DIP = адрес': ['DIP = address', 'DIP = adresa'],
+  'адрес − 1': ['address − 1', 'adresa − 1'],
+  'Адрес 512 не набрать на 9 переключателях.': ['Address 512 cannot be set on 9 switches.', 'Adresa 512 nu poate fi setată cu 9 comutatoare.'],
+  'Включить: {0}': ['Turn on: {0}', 'Porniți: {0}'],
+  'ничего': ['none', 'niciunul'],
+  'Вверх — ON': ['Up is ON', 'Sus înseamnă ON'],
+  'Прогресс сброшен': ['Progress reset', 'Progres resetat'],
+  'Адресованные приборы закреплены': ['Addressed fixtures are locked', 'Aparatele adresate sunt blocate'],
+  'Адреса снова идут подряд и могут сдвигаться': ['Addresses run in sequence again and may shift', 'Adresele sunt din nou consecutive și se pot deplasa'],
+  '{0} А (230 В) · до {1} А на фазу': ['{0} A (230 V) · up to {1} A per phase', '{0} A (230 V) · până la {1} A pe fază'],
+  'Расчёт по 230 В, без учёта cos φ и пусковых токов. Красным — больше 32 А на фазу.': ['Calculated at 230 V, ignoring cos φ and inrush current. Red means over 32 A per phase.', 'Calcul la 230 V, fără cos φ și curenți de pornire. Roșu înseamnă peste 32 A pe fază.'],
+  'Вычисления очищены': ['Calculations cleared', 'Calculele au fost șterse'],
+  'Достигнут лимит: {0} приборов': ['Limit reached: {0} fixtures', 'Limită atinsă: {0} aparate'],
+  'Изменить прибор': ['Edit fixture', 'Modifică aparatul'],
+  'Введите название.': ['Enter a name.', 'Introduceți un nume.'],
+  'Мощность: от 0 до 100000 Вт.': ['Power: from 0 to 100000 W.', 'Putere: de la 0 la 100000 W.'],
+  'Режимы: числа от 1 до 512 через запятую.': ['Modes: numbers from 1 to 512, separated by commas.', 'Moduri: numere de la 1 la 512, separate prin virgulă.'],
+  'Не более 8 режимов.': ['No more than 8 modes.', 'Cel mult 8 moduri.'],
+  'Прибор с таким названием уже есть.': ['A fixture with this name already exists.', 'Există deja un aparat cu acest nume.'],
+  'Прибор удалён': ['Fixture deleted', 'Aparat șters'],
+  'Достигнут лимит приборов': ['Fixture limit reached', 'Limita de aparate a fost atinsă'],
+  'копия': ['copy', 'copie'],
+  'Не удалось скопировать': ['Could not copy', 'Copierea nu a reușit'],
+  'Патч скопирован': ['Patch copied', 'Patch copiat'],
+  'Адреса идут сверху вниз.': ['Addresses run from top to bottom.', 'Adresele merg de sus în jos.'],
+  'Уже адресованные приборы закреплены и останутся на своих адресах.': ['Fixtures already addressed are locked and keep their addresses.', 'Aparatele deja adresate sunt blocate și își păstrează adresele.'],
+  'После перестановки отметки адресации сбросятся у приборов, чей адрес изменился.': ['After reordering, fixtures whose address changed lose their addressing mark.', 'După reordonare, aparatele a căror adresă s-a schimbat își pierd marcajul.'],
+  'Группу выше': ['Move group up', 'Mută grupul în sus'],
+  'Группу ниже': ['Move group down', 'Mută grupul în jos'],
+  'Начинать с нового Universe': ['Start in a new universe', 'Începe într-un univers nou'],
+  'Выше': ['Move up', 'Mută în sus'],
+  'Ниже': ['Move down', 'Mută în jos'],
+  'Адрес': ['Address', 'Adresă'],
+  'Конец': ['End', 'Sfârșit'],
+  'Группа': ['Group', 'Grup'],
+  'Фаза': ['Phase', 'Fază'],
+  'CSV скопирован — вставьте в таблицу': ['CSV copied, paste it into a spreadsheet', 'CSV copiat, lipiți-l într-un tabel'],
+  'Файл {0} сохранён': ['File {0} saved', 'Fișierul {0} a fost salvat'],
+  'патч-лист': ['patch sheet', 'lista de patch'],
+  'приборов: {0}': ['fixtures: {0}', 'aparate: {0}'],
+  'QR-модуль не загрузился — проверьте связь': ['The QR module did not load, check the connection', 'Modulul QR nu s-a încărcat, verificați conexiunea'],
+  'Профиль слишком большой для QR — отправьте код текстом': ['The profile is too large for a QR code, send the code as text', 'Profilul este prea mare pentru un cod QR, trimiteți codul ca text'],
+  'Получен профиль — нажмите «Загрузить как новый»': ['Profile received, press “Load as a new profile”', 'Profil primit, apăsați „Încarcă drept profil nou”'],
+  'Буфер обмена пуст': ['The clipboard is empty', 'Clipboardul este gol'],
+  'Вставьте код вручную в поле выше': ['Paste the code into the field above by hand', 'Lipiți codul manual în câmpul de mai sus'],
+  'Профиль DMX Master': ['DMX Master profile', 'Profil DMX Master'],
+  'Не удалось прочитать код. Вставьте его целиком.': ['Could not read the code. Paste all of it.', 'Codul nu a putut fi citit. Lipiți-l în întregime.'],
+  'Загружено приборов: {0}': ['Fixtures loaded: {0}', 'Aparate încărcate: {0}'],
+  'Импорт': ['Import', 'Import'],
+  'Профиль «{0}» загружен: {1} приб.': ['Profile “{0}” loaded: {1} fixt.', 'Profilul „{0}” a fost încărcat: {1} ap.'],
+  'Universe: от 1 до 999.': ['Universe: from 1 to 999.', 'Univers: de la 1 la 999.'],
+  'Адрес: от 1 до 512.': ['Address: from 1 to 512.', 'Adresă: de la 1 la 512.'],
+  'Адресованные приборы остались на своих адресах': ['Addressed fixtures kept their addresses', 'Aparatele adresate și-au păstrat adresele'],
+  'Точно сбросить? Нажмите ещё раз': ['Really reset? Press again', 'Sigur resetați? Apăsați din nou'],
+  'Библиотека сброшена': ['Library reset', 'Biblioteca a fost resetată'],
+  'Код скопирован': ['Code copied', 'Cod copiat']
+};
+const LANG_KEY = 'dmxpro_lang', LANGS = ['ru', 'en', 'ro'], MAIN_NAME = 'Основной';
+let lang = 'ru';
+const tr = (ru, ...args) => {
+  const s = lang === 'ru' ? ru : (TR[ru] || [])[lang === 'en' ? 0 : 1] || ru;
+  return s.replace(/\{(\d)\}/g, (m, i) => args[i]);
+};
+/* имя «Основной» хранится по-русски, чтобы не плодить копии в облаке */
+const profName = e => e.name === MAIN_NAME ? tr(MAIN_NAME) : e.name;
+const staticText = [];
+{
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('script') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode, src = n.data, key = src.trim();
+    if (TR[key]) staticText.push(() => { n.data = src.replace(key, () => tr(key)); });
+  }
+  document.querySelectorAll('[aria-label],[placeholder]').forEach(el => ['aria-label', 'placeholder'].forEach(a => {
+    const key = el.getAttribute(a);
+    if (TR[key]) staticText.push(() => el.setAttribute(a, tr(key)));
+  }));
+}
+function applyLang(l) {
+  lang = LANGS.includes(l) ? l : 'en';
+  rootEl.lang = lang;
+  staticText.forEach(f => f());
+  document.querySelectorAll('[data-act=lang]').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === lang);
+    b.setAttribute('aria-pressed', b.dataset.v === lang);
+  });
+}
+/* выбранный язык, иначе язык Telegram или телефона; незнакомый — английский */
+function detectLang() {
+  let l = null;
+  try { l = localStorage.getItem(LANG_KEY); } catch (e) {}
+  const u = inTg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  return l || String(u && u.language_code || navigator.language || '').slice(0, 2).toLowerCase();
+}
+function setLang(l) {
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  applyLang(l);
+  resetArmed(); $('s-err').textContent = '';
+  updateProfChip(); renderList(); recompute(true);
+  haptic('select');
+}
+applyLang(detectLang());
+
 function applyTheme() {
   let dark;
   // вне Telegram объект WebApp всегда говорит "light" — там смотрим на тему системы
@@ -498,6 +704,9 @@ function initTelegram() {
   }
   applyTheme();
   syncChrome();
+  const was = lang;
+  applyLang(detectLang());
+  if (lang !== was) { renderList(); recompute(true); }
   updateProfChip();
   setTimeout(cloudSync, 0);
 }
@@ -527,8 +736,8 @@ function loadProf() {
   try { p = JSON.parse(store.get(PROF_KEY) || 'null'); } catch (e) {}
   if (!p || !Array.isArray(p.list)) p = { active: 'main', list: [], del: [] };
   p.list = p.list.filter(x => x && typeof x.id === 'string' && /^[\w-]{1,20}$/.test(x.id))
-    .map(x => ({ id: x.id, name: String(x.name || 'Профиль').slice(0, 24), ts: +x.ts || 0 })).slice(0, MAX_PROFILES);
-  if (!p.list.length) p.list = [{ id: 'main', name: 'Основной', ts: 0 }];
+    .map(x => ({ id: x.id, name: String(x.name || tr('Профиль')).slice(0, 24), ts: +x.ts || 0 })).slice(0, MAX_PROFILES);
+  if (!p.list.length) p.list = [{ id: 'main', name: MAIN_NAME, ts: 0 }];
   p.del = Array.isArray(p.del) ? p.del.filter(x => typeof x === 'string').slice(-30) : [];
   if (!p.list.some(x => x.id === p.active)) p.active = p.list[0].id;
   // данные v9 уже есть, а метки времени нет — «заявляем» их, чтобы они победили пустую копию на другом устройстве
@@ -715,7 +924,7 @@ async function cloudSync() {
         const raw = await pullRaw(c); if (raw === null) continue;
         const [k1, k2] = keysFor(c.id);
         store.set(k1, raw); store.set(k2, JSON.stringify({ order: [], collapsed: [], onlyUsed: false, mig10: true }));
-        prof.list.push({ id: c.id, name: String(c.name || 'Профиль').slice(0, 24), ts: cts }); meta = true;
+        prof.list.push({ id: c.id, name: String(c.name || tr('Профиль')).slice(0, 24), ts: cts }); meta = true;
       } else if (cts > l.ts) {
         if (l.ts !== startTs.get(l.id)) continue;               // пока ждали ответ, локально уже изменили — побеждает локальное
         const raw = await pullRaw(c); if (raw === null) continue;
@@ -739,7 +948,7 @@ async function cloudSync() {
     }
     if (dirty) await writeIdx(idx);
     if (meta) saveProfMeta();
-    if (reload) { reloadActive(); showToast('Профиль обновлён из облака'); }
+    if (reload) { reloadActive(); showToast(tr('Профиль обновлён из облака')); }
   } catch (e) { ok = false; }
   syncing = false; lastSync = Date.now();
   setSync(ok ? 'ok' : 'error');
@@ -762,15 +971,15 @@ function switchProfile(id, quiet) {
   prof.active = id; saveProfMeta();
   reloadActive();
   haptic('select');
-  if (!quiet) showToast('Профиль: ' + curProf().name);
+  if (!quiet) showToast(tr('Профиль: {0}', profName(curProf())));
 }
 function createProfile(name, st) {
-  if (prof.list.length >= MAX_PROFILES) { showToast('Не более ' + MAX_PROFILES + ' профилей'); return false; }
+  if (prof.list.length >= MAX_PROFILES) { showToast(tr('Не более {0} профилей', MAX_PROFILES)); return false; }
   const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const [k1, k2] = keysFor(id);
   store.set(k1, JSON.stringify({ fixtures: st.fixtures, settings: st.settings }));
   store.set(k2, JSON.stringify({ order: [], collapsed: [], onlyUsed: false, mig10: true }));
-  prof.list.push({ id, name: (name || 'Профиль').slice(0, 24), ts: Date.now() });
+  prof.list.push({ id, name: (name || tr('Профиль')).slice(0, 24), ts: Date.now() });
   saveProfMeta();
   switchProfile(id, true);
   scheduleCloudPush();
@@ -791,11 +1000,11 @@ function deleteProfile(id) {
   saveProfMeta();
   if (wasActive) reloadActive();
   scheduleCloudPush();
-  showToast('Профиль «' + e.name + '» удалён');
+  showToast(tr('Профиль «{0}» удалён', profName(e)));
 }
 function updateProfChip() {
   const e = curProf(); if (!e) return;
-  $('prof-name').textContent = e.name;
+  $('prof-name').textContent = profName(e);
   $('prof-cloud').innerHTML = syncState === 'ok' ? '<svg class="ic s" aria-hidden="true"><use href="#i-cloud"/></svg>' : syncState === 'error' ? '<svg class="ic s" aria-hidden="true"><use href="#i-warn"/></svg>' : '';
 }
 function profCount(id) {
@@ -803,31 +1012,31 @@ function profCount(id) {
 }
 function renderProfiles() {
   $('pf-list').innerHTML = prof.list.map(e =>
-    `<button class="pf-row" data-act="pfSwitch" data-id="${e.id}"><span class="pf-n">${esc(e.name)}</span><span class="pf-c">${profCount(e.id)} приб.</span><span class="pf-ok">${e.id === prof.active ? '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>' : ''}</span></button>`).join('');
+    `<button class="pf-row" data-act="pfSwitch" data-id="${e.id}"><span class="pf-n">${esc(profName(e))}</span><span class="pf-c">${tr('{0} приб.', profCount(e.id))}</span><span class="pf-ok">${e.id === prof.active ? '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>' : ''}</span></button>`).join('');
   const u = inTg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-  $('pf-who').textContent = u ? 'Аккаунт Telegram: ' + [u.first_name, u.last_name].filter(Boolean).join(' ') : '';
-  $('pf-sync').textContent = syncState === 'syncing' ? 'Синхронизация…'
-    : syncState === 'ok' ? 'Профили синхронизируются с вашим аккаунтом Telegram'
-    : syncState === 'error' ? 'Нет связи с облаком Telegram — всё сохранено на этом устройстве'
-    : 'Облако недоступно (откройте приложение через бота) — профили хранятся только на этом устройстве';
+  $('pf-who').textContent = u ? tr('Аккаунт Telegram: {0}', [u.first_name, u.last_name].filter(Boolean).join(' ')) : '';
+  $('pf-sync').textContent = syncState === 'syncing' ? tr('Синхронизация…')
+    : syncState === 'ok' ? tr('Профили синхронизируются с вашим аккаунтом Telegram')
+    : syncState === 'error' ? tr('Нет связи с облаком Telegram — всё сохранено на этом устройстве')
+    : tr('Облако недоступно (откройте приложение через бота) — профили хранятся только на этом устройстве');
   $('pf-del').style.display = prof.list.length > 1 ? 'block' : 'none';
 }
 let pfMode = null, pfDelArmed = false;
-function resetPfDel() { pfDelArmed = false; const d = $('pf-del'); d.textContent = 'Удалить текущий профиль'; d.classList.remove('armed'); }
+function resetPfDel() { pfDelArmed = false; const d = $('pf-del'); d.textContent = tr('Удалить текущий профиль'); d.classList.remove('armed'); }
 function pfOpenForm(mode) {
   pfMode = mode;
   $('pf-form').hidden = false; $('pf-actions').hidden = true;
-  $('pf-name').value = mode === 'rename' ? curProf().name : '';
+  $('pf-name').value = mode === 'rename' ? profName(curProf()) : '';
   $('pf-btns').innerHTML = (mode === 'rename'
-    ? '<button class="btn primary" data-act="pfOk" data-v="rename">Сохранить имя</button>'
-    : '<button class="btn primary" data-act="pfOk" data-v="base">Создать с базовой библиотекой</button><button class="btn plain" data-act="pfOk" data-v="empty">Создать пустой</button>')
-    + '<button class="btn plain" data-act="pfCancel">Отмена</button>';
+    ? `<button class="btn primary" data-act="pfOk" data-v="rename">${tr('Сохранить имя')}</button>`
+    : `<button class="btn primary" data-act="pfOk" data-v="base">${tr('Создать с базовой библиотекой')}</button><button class="btn plain" data-act="pfOk" data-v="empty">${tr('Создать пустой')}</button>`)
+    + `<button class="btn plain" data-act="pfCancel">${tr('Отмена')}</button>`;
   try { $('pf-name').focus({ preventScroll: true }); } catch (e) {}
 }
 function pfCloseForm() { pfMode = null; $('pf-form').hidden = true; $('pf-actions').hidden = false; }
 function pfOk(v) {
   const name = $('pf-name').value.trim().slice(0, 24);
-  if (!name) { showToast('Введите название'); haptic('error'); return; }
+  if (!name) { showToast(tr('Введите название')); haptic('error'); return; }
   if (v === 'rename') renameProfile(name);
   else if (!createProfile(name, { fixtures: v === 'base' ? defaultFixtures() : [], settings: mkSettings() })) return;
   pfCloseForm(); renderProfiles();
@@ -940,26 +1149,26 @@ const allDone = () => patch.length > 0 && patch.every(p => p.i <= (progress[p.fi
 /* ---------- Рендер списка ---------- */
 function cardHtml(f) {
   const modeHtml = f.modes.length > 1
-    ? `<select class="mode-select" data-id="${f.id}" aria-label="Режим">${f.modes.map(m => `<option value="${m}"${m === f.mode ? ' selected' : ''}>${m} CH</option>`).join('')}</select>`
+    ? `<select class="mode-select" data-id="${f.id}" aria-label="${tr('Режим')}">${f.modes.map(m => `<option value="${m}"${m === f.mode ? ' selected' : ''}>${m} CH</option>`).join('')}</select>`
     : `<div class="mode-single">${f.modes[0]} CH</div>`;
   return `<div class="card" data-id="${f.id}">
     <div class="row">
-      <div class="info"><div class="name">${esc(f.name)}</div><div class="meta">${f.w} Вт</div></div>
-      <button class="icon-btn sm" data-act="edit" data-id="${f.id}" aria-label="Изменить"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+      <div class="info"><div class="name">${esc(f.name)}</div><div class="meta">${f.w} ${tr('Вт')}</div></div>
+      <button class="icon-btn sm" data-act="edit" data-id="${f.id}" aria-label="${tr('Изменить')}"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
     </div>
     <div class="card-bottom">
       ${modeHtml}
       <div class="stepper">
-        <button class="step-btn" data-act="dec" data-id="${f.id}" aria-label="Меньше">−</button>
-        <input class="qty-input" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${MAX_QTY}" value="${f.qty}" data-id="${f.id}" aria-label="Количество">
-        <button class="step-btn" data-act="inc" data-id="${f.id}" aria-label="Больше">+</button>
+        <button class="step-btn" data-act="dec" data-id="${f.id}" aria-label="${tr('Меньше')}">−</button>
+        <input class="qty-input" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${MAX_QTY}" value="${f.qty}" data-id="${f.id}" aria-label="${tr('Количество')}">
+        <button class="step-btn" data-act="inc" data-id="${f.id}" aria-label="${tr('Больше')}">+</button>
       </div>
     </div>
   </div>`;
 }
 function renderList() {
   const root = $('fixture-list');
-  if (!state.fixtures.length) { root.innerHTML = '<div class="empty">Библиотека пуста.<br>Добавьте первый прибор.</div>'; syncCards(); return; }
+  if (!state.fixtures.length) { root.innerHTML = `<div class="empty">${tr('Библиотека пуста.')}<br>${tr('Добавьте первый прибор.')}</div>`; syncCards(); return; }
   const q = ui.q.trim().toLowerCase();
   const searching = q !== '';
   let html = '', shown = 0;
@@ -973,7 +1182,7 @@ function renderList() {
     if (!closed) html += list.map(cardHtml).join('');
     shown += list.length;
   });
-  if (!shown) html = `<div class="empty">${aux.onlyUsed && !searching ? 'Нет выбранных приборов.' : 'Ничего не найдено.'}</div>`;
+  if (!shown) html = `<div class="empty">${aux.onlyUsed && !searching ? tr('Нет выбранных приборов.') : tr('Ничего не найдено.')}</div>`;
   root.innerHTML = html;
   syncCards();
 }
@@ -985,7 +1194,7 @@ function syncCards() {
   document.querySelectorAll('#fixture-list .card').forEach(el => {
     const f = find(el.dataset.id); if (!f) return;
     el.classList.toggle('on', f.qty > 0);
-    const html = f.qty > 0 ? `${f.w} Вт · <b>${f.qty} шт = ${(f.qty * f.w / 1000).toFixed(2)} кВт</b>` : `${f.w} Вт`;
+    const html = f.qty > 0 ? `${f.w} ${tr('Вт')} · <b>${tr('{0} шт', f.qty)} = ${(f.qty * f.w / 1000).toFixed(2)} ${tr('кВт')}</b>` : `${f.w} ${tr('Вт')}`;
     const m = el.querySelector('.meta');
     if (m && m._h !== html) { m.innerHTML = html; m._h = html; }
   });
@@ -994,7 +1203,7 @@ function syncCards() {
     const t = el.querySelector('.cat-n'); if (t) t.textContent = n ? n : '';
   });
   const chip = $('chip-used');
-  chip.textContent = 'Выбранные' + (used ? ' · ' + used : '');
+  chip.textContent = tr('Выбранные') + (used ? ' · ' + used : '');
   chip.classList.toggle('on', aux.onlyUsed);
   chip.setAttribute('aria-pressed', aux.onlyUsed ? 'true' : 'false');
 }
@@ -1005,7 +1214,7 @@ const patchByAddr = () => patch.slice().sort((x, y) => x.u - y.u || x.a - y.a);
 function renderResults() {
   const res = $('result-area');
   if (!patch.length) {
-    res.innerHTML = state.fixtures.length ? '<div class="hint">Укажите количество приборов — здесь появится патч, а кнопки POWER и ADDR откроют нагрузку и адресацию.</div>' : '';
+    res.innerHTML = state.fixtures.length ? `<div class="hint">${tr('Укажите количество приборов — здесь появится патч, а кнопки POWER и ADDR откроют нагрузку и адресацию.')}</div>` : '';
     $('fabs').style.display = 'none';
     return;
   }
@@ -1013,37 +1222,37 @@ function renderResults() {
   const byU = new Map();
   patchByAddr().forEach(p => { if (!byU.has(p.u)) byU.set(p.u, []); byU.get(p.u).push(p); });
   const totalCh = patch.reduce((s, p) => s + p.ch, 0);
-  let html = `<div class="summary"><div><b>${patch.length}</b><span>приборов</span></div><div><b>${totalCh}</b><span>каналов</span></div><div><b>${byU.size}</b><span>Universe</span></div></div>`;
-  if (overflowed) html += '<div class="note">Прибор не может делиться между универсами — не поместившиеся приборы перенесены в следующий Universe.</div>';
+  let html = `<div class="summary"><div><b>${patch.length}</b><span>${tr('приборов')}</span></div><div><b>${totalCh}</b><span>${tr('каналов')}</span></div><div><b>${byU.size}</b><span>Universe</span></div></div>`;
+  if (overflowed) html += `<div class="note">${tr('Прибор не может делиться между универсами — не поместившиеся приборы перенесены в следующий Universe.')}</div>`;
   [...byU.keys()].sort((a, b) => a - b).forEach(u => {
     const rows = byU.get(u);
     const end = Math.max(...rows.map(p => p.a + p.ch - 1));
     const pct = Math.min(100, end / 512 * 100);
     html += `<div class="u-head"><span>Universe ${u}</span><span>${end}/512</span></div>
       <div class="p-bar"><div class="p-bar-fill" style="width:${pct}%;background:${pct > 90 ? 'var(--red)' : 'var(--clay)'}"></div></div>
-      <div class="plist">${rows.map(p => `<div class="prow"><span>${esc(p.name)} #${p.i}${aux.lock && p.i <= (progress[p.fid] || 0) ? ' <span class="lk" role="img" aria-label="закреплён"><svg class="ic s" aria-hidden="true"><use href="#i-lock"/></svg></span>' : ''}</span><span class="paddr"><b>${p.a}</b><small>–${p.a + p.ch - 1}</small></span></div>`).join('')}</div>`;
+      <div class="plist">${rows.map(p => `<div class="prow"><span>${esc(p.name)} #${p.i}${aux.lock && p.i <= (progress[p.fid] || 0) ? ` <span class="lk" role="img" aria-label="${tr('закреплён')}"><svg class="ic s" aria-hidden="true"><use href="#i-lock"/></svg></span>` : ''}</span><span class="paddr"><b>${p.a}</b><small>–${p.a + p.ch - 1}</small></span></div>`).join('')}</div>`;
   });
-  if (truncated) html += `<div class="note">Показаны первые ${MAX_ROWS} приборов.</div>`;
-  html += '<button class="btn plain" data-act="openOrder" style="margin-top:20px"><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg>Порядок патча</button>';
-  html += '<button class="btn plain" data-act="copyPatch"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Скопировать патч</button>';
-  html += '<button class="btn plain" data-act="exportCsv"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Патч-лист CSV</button>';
-  if (!inTg) html += '<button class="btn plain" data-act="printPatch"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Печать / PDF</button>';
-  html += '<button class="link-red" data-act="resetQty">Очистить все вычисления</button>';
+  if (truncated) html += `<div class="note">${tr('Показаны первые {0} приборов.', MAX_ROWS)}</div>`;
+  html += `<button class="btn plain" data-act="openOrder" style="margin-top:20px"><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg>${tr('Порядок патча')}</button>`;
+  html += `<button class="btn plain" data-act="copyPatch"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>${tr('Скопировать патч')}</button>`;
+  html += `<button class="btn plain" data-act="exportCsv"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>${tr('Патч-лист CSV')}</button>`;
+  if (!inTg) html += `<button class="btn plain" data-act="printPatch"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>${tr('Печать / PDF')}</button>`;
+  html += `<button class="link-red" data-act="resetQty">${tr('Очистить все вычисления')}</button>`;
   res.innerHTML = html;
 }
 function updateFabs() {
-  $('fab-pwr').textContent = (totalW / 1000).toFixed(1) + ' кВт';
+  $('fab-pwr').textContent = (totalW / 1000).toFixed(1) + ' ' + tr('кВт');
   if (!patch.length) { $('fab-addr').textContent = ''; return; }
   const sorted = patchByAddr(), u0 = sorted[0].u, u1 = sorted[sorted.length - 1].u;
   const us = u0 === u1 ? 'U' + u0 : 'U' + u0 + '–' + u1;
   const done = history.length;
-  $('fab-addr').textContent = (done > 0 ? done + '/' + patch.length : patch.length + ' шт') + ' · ' + us;
+  $('fab-addr').textContent = (done > 0 ? done + '/' + patch.length : tr('{0} шт', patch.length)) + ' · ' + us;
 }
 
 /* ---------- Адресация ---------- */
 function renderAddr() {
   const cur = history[0];
-  $('c-name').textContent = cur ? `${cur.name} #${cur.i}` : 'ВЫБОР';
+  $('c-name').textContent = cur ? `${cur.name} #${cur.i}` : tr('ВЫБОР');
   $('c-addr').textContent = cur ? cur.a : '---';
   $('c-range').textContent = cur ? `${cur.a}–${cur.a + cur.ch - 1} · ${cur.ch} CH` : '';
   $('uni-info-box').innerHTML = cur ? `<span class="badge">UNIVERSE ${cur.u}</span>` : '';
@@ -1051,22 +1260,22 @@ function renderAddr() {
   renderDip(cur);
 
   const lb = $('a-lock');
-  lb.innerHTML = aux.lock ? '<svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> Адреса закреплены' : '<svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg> Адреса не закреплены';
+  lb.innerHTML = aux.lock ? '<svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> ' + tr('Адреса закреплены') : '<svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg> ' + tr('Адреса не закреплены');
   lb.classList.toggle('on', aux.lock);
   lb.setAttribute('aria-pressed', aux.lock ? 'true' : 'false');
-  $('a-lock-hint').textContent = aux.lock ? 'Адресованные приборы не сдвигаются, новые встают на свободные адреса.' : 'При изменении количества адреса могут сдвинуться.';
+  $('a-lock-hint').textContent = aux.lock ? tr('Адресованные приборы не сдвигаются, новые встают на свободные адреса.') : tr('При изменении количества адреса могут сдвинуться.');
 
   const total = patch.length, done = history.length;
-  $('a-count').textContent = total ? `Адресовано ${done} из ${total}` : '';
+  $('a-count').textContent = total ? tr('Адресовано {0} из {1}', done, total) : '';
   $('a-bar').style.width = total ? (done / total * 100) + '%' : '0%';
   const nxt = patch.find(r => r.i > (progress[r.fid] || 0));
   const nb = $('a-next');
   nb.disabled = !nxt;
-  nb.textContent = nxt ? `Далее: ${nxt.name} #${nxt.i}` : (total ? 'Все приборы адресованы' : 'Нет приборов');
+  nb.textContent = nxt ? tr('Далее: {0}', `${nxt.name} #${nxt.i}`) : (total ? tr('Все приборы адресованы') : tr('Нет приборов'));
 
   const box = $('c-btns');
   const ids = [...new Set(patch.map(p => p.fid))];
-  if (!ids.length) box.innerHTML = '<div class="empty" style="grid-column:1/-1">Нет приборов</div>';
+  if (!ids.length) box.innerHTML = `<div class="empty" style="grid-column:1/-1">${tr('Нет приборов')}</div>`;
   else box.innerHTML = ids.map(fid => {
     const items = patch.filter(p => p.fid === fid);
     const d = progress[fid] || 0;
@@ -1078,17 +1287,17 @@ function renderAddr() {
 
   $('history-content').innerHTML = history.slice(0, 5).map(i =>
     `<div class="hrow"><span>${esc(i.name)} #${i.i}</span><b>U${i.u} : ${i.a}</b></div>`).join('')
-    || '<div style="color:var(--gray);font-size:14px;padding:6px 0">Пока пусто</div>';
+    || `<div style="color:var(--gray);font-size:14px;padding:6px 0">${tr('Пока пусто')}</div>`;
 }
 function renderDip(cur) {
-  let h = `<button class="chip${aux.dip ? ' on' : ''}" data-act="toggleDip" aria-pressed="${aux.dip}">DIP-переключатели</button>`;
+  let h = `<button class="chip${aux.dip ? ' on' : ''}" data-act="toggleDip" aria-pressed="${aux.dip}">${tr('DIP-переключатели')}</button>`;
   if (aux.dip) {
-    h += `<div class="seg"><button class="chip${aux.dipM1 ? '' : ' on'}" data-act="dipBase" data-v="0">DIP = адрес</button><button class="chip${aux.dipM1 ? ' on' : ''}" data-act="dipBase" data-v="1">адрес − 1</button></div>`;
+    h += `<div class="seg"><button class="chip${aux.dipM1 ? '' : ' on'}" data-act="dipBase" data-v="0">${tr('DIP = адрес')}</button><button class="chip${aux.dipM1 ? ' on' : ''}" data-act="dipBase" data-v="1">${tr('адрес − 1')}</button></div>`;
     if (cur) {
       const v = cur.a - (aux.dipM1 ? 1 : 0);
       const bits = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-      if (v > 511) h += '<div class="who">Адрес 512 не набрать на 9 переключателях.</div>';
-      else h += `<div class="dip" role="img" aria-label="Включить: ${bits.filter(i => v >> i & 1).map(i => i + 1).join(', ') || 'ничего'}">` + bits.map(i => `<span class="${v >> i & 1 ? 'on' : ''}"><i></i>${i + 1}</span>`).join('') + '</div><div class="who">Вверх — ON</div>';
+      if (v > 511) h += `<div class="who">${tr('Адрес 512 не набрать на 9 переключателях.')}</div>`;
+      else h += `<div class="dip" role="img" aria-label="${tr('Включить: {0}', bits.filter(i => v >> i & 1).map(i => i + 1).join(', ') || tr('ничего'))}">` + bits.map(i => `<span class="${v >> i & 1 ? 'on' : ''}"><i></i>${i + 1}</span>`).join('') + `</div><div class="who">${tr('Вверх — ON')}</div>`;
     }
   }
   $('dip-box').innerHTML = h;
@@ -1119,13 +1328,13 @@ function resetProgress() {
   aux.order = [];
   recompute(); renderAddr(); updateFabs();
   haptic('warning');
-  showToast('Прогресс сброшен', 'Отменить', () => { aux.order = snap; recompute(); });
+  showToast(tr('Прогресс сброшен'), tr('Отменить'), () => { aux.order = snap; recompute(); });
 }
 function toggleLock() {
   aux.lock = !aux.lock;
   haptic('select');
   recompute(); renderAddr(); updateFabs();
-  showToast(aux.lock ? 'Адресованные приборы закреплены' : 'Адреса снова идут подряд и могут сдвигаться');
+  showToast(aux.lock ? tr('Адресованные приборы закреплены') : tr('Адреса снова идут подряд и могут сдвигаться'));
 }
 
 /* ---------- Нагрузка ---------- */
@@ -1149,20 +1358,20 @@ function renderPwr() {
   const amps = Math.round(totalW / 230);
   const split = phaseSplit();
   const maxPhase = Math.round(Math.max(...split.phases.map(p => p.w)) / 230);
-  $('pwr-kw').textContent = kw.toFixed(1) + ' кВт';
-  $('pwr-a').textContent = `${amps} А (230 В) · до ${maxPhase} А на фазу`;
+  $('pwr-kw').textContent = kw.toFixed(1) + ' ' + tr('кВт');
+  $('pwr-a').textContent = tr('{0} А (230 В) · до {1} А на фазу', amps, maxPhase);
   $('pwr-card').className = 'pwr-box ' + (kw > 35 ? 'pwr-red' : kw > 15 ? 'pwr-orange' : 'pwr-green');
   let h = '';
   if (totalW > 0) h += '<div class="phases">' + split.phases.map((p, i) =>
-    `<div class="ph${p.w / 230 > 32 ? ' over' : ''}"><h3>L${i + 1}</h3><b>${Math.round(p.w / 230)} А</b><em>${(p.w / 1000).toFixed(2)} кВт</em>${[...p.items].map(([n, c]) => `<div>${esc(n)} ×${c}</div>`).join('')}</div>`).join('') + '</div>'
-    + '<div class="who">Расчёт по 230 В, без учёта cos φ и пусковых токов. Красным — больше 32 А на фазу.</div>';
-  if (totalW > 0) h += `<div class="info-card"><b>32A CEE:</b> ${Math.ceil(totalW / 15000)} шт</div>`;
-  if (totalW > 15000) h += `<div class="info-card"><b>63A CEE:</b> ${Math.ceil(totalW / 35000)} шт</div>`;
-  if (totalW > 35000) h += `<div class="info-card"><b>125A CEE:</b> ${Math.ceil(totalW / 70000)} шт</div>`;
+    `<div class="ph${p.w / 230 > 32 ? ' over' : ''}"><h3>L${i + 1}</h3><b>${Math.round(p.w / 230)} ${tr('А')}</b><em>${(p.w / 1000).toFixed(2)} ${tr('кВт')}</em>${[...p.items].map(([n, c]) => `<div>${esc(n)} ×${c}</div>`).join('')}</div>`).join('') + '</div>'
+    + `<div class="who">${tr('Расчёт по 230 В, без учёта cos φ и пусковых токов. Красным — больше 32 А на фазу.')}</div>`;
+  if (totalW > 0) h += `<div class="info-card"><b>32A CEE:</b> ${tr('{0} шт', Math.ceil(totalW / 15000))}</div>`;
+  if (totalW > 15000) h += `<div class="info-card"><b>63A CEE:</b> ${tr('{0} шт', Math.ceil(totalW / 35000))}</div>`;
+  if (totalW > 35000) h += `<div class="info-card"><b>125A CEE:</b> ${tr('{0} шт', Math.ceil(totalW / 70000))}</div>`;
   const used = state.fixtures.filter(f => f.qty > 0);
   if (used.length) {
     h += '<div class="info-card">' + used.map(f =>
-      `<div class="brk"><span>${esc(f.name)} × ${f.qty}</span><span>${((f.qty * f.w) / 1000).toFixed(2)} кВт</span></div>`).join('') + '</div>';
+      `<div class="brk"><span>${esc(f.name)} × ${f.qty}</span><span>${((f.qty * f.w) / 1000).toFixed(2)} ${tr('кВт')}</span></div>`).join('') + '</div>';
   }
   $('pwr-recs').innerHTML = h;
 }
@@ -1210,7 +1419,7 @@ function clearAll() {
   stack.slice().forEach(id => { if (id === 'addr' || id === 'pwr') closeLayer(id); });
   renderList();
   recompute(true);
-  if (snapshot.length) showToast('Вычисления очищены', 'Отменить', () => {
+  if (snapshot.length) showToast(tr('Вычисления очищены'), tr('Отменить'), () => {
     snapshot.forEach(([id, q]) => { const f = find(id); if (f) f.qty = q; });
     aux.order = snapOrder;
     renderList();
@@ -1307,14 +1516,14 @@ function bindSheetDrag(wrap) {
 let editingId = null, delArmed = false, libArmed = false;
 function resetArmed() {
   delArmed = false; libArmed = false;
-  const d = $('e-del'); d.textContent = 'Удалить прибор'; d.classList.remove('armed');
-  const r = $('s-reset'); r.textContent = 'Сбросить библиотеку приборов'; r.classList.remove('armed');
+  const d = $('e-del'); d.textContent = tr('Удалить прибор'); d.classList.remove('armed');
+  const r = $('s-reset'); r.textContent = tr('Сбросить библиотеку приборов'); r.classList.remove('armed');
 }
 function openEdit(id) {
   const f = id ? find(id) : null;
-  if (!id && state.fixtures.length >= MAX_FIXTURES) { showToast('Достигнут лимит: ' + MAX_FIXTURES + ' приборов'); return; }
+  if (!id && state.fixtures.length >= MAX_FIXTURES) { showToast(tr('Достигнут лимит: {0} приборов', MAX_FIXTURES)); return; }
   editingId = f ? f.id : null;
-  $('e-title').textContent = f ? 'Изменить прибор' : 'Новый прибор';
+  $('e-title').textContent = f ? tr('Изменить прибор') : tr('Новый прибор');
   $('e-name').value = f ? f.name : '';
   $('e-cat').value = f ? f.cat : '';
   $('e-w').value = f ? f.w : '';
@@ -1341,12 +1550,12 @@ function saveFixture() {
   const w = wRaw === '' ? 0 : toInt(wRaw);
   const modes = [...new Set($('e-modes').value.split(/[,;.\s]+/).filter(Boolean).map(toInt))];
   const err = m => { $('e-err').textContent = m; haptic('error'); };
-  if (!name) return err('Введите название.');
-  if (w === null || w < 0 || w > 100000) return err('Мощность: от 0 до 100000 Вт.');
-  if (!modes.length || modes.some(m => m === null || m < 1 || m > 512)) return err('Режимы: числа от 1 до 512 через запятую.');
-  if (modes.length > 8) return err('Не более 8 режимов.');
+  if (!name) return err(tr('Введите название.'));
+  if (w === null || w < 0 || w > 100000) return err(tr('Мощность: от 0 до 100000 Вт.'));
+  if (!modes.length || modes.some(m => m === null || m < 1 || m > 512)) return err(tr('Режимы: числа от 1 до 512 через запятую.'));
+  if (modes.length > 8) return err(tr('Не более 8 режимов.'));
   const dup = state.fixtures.find(f => f.id !== editingId && f.name.toLowerCase() === name.toLowerCase());
-  if (dup) return err('Прибор с таким названием уже есть.');
+  if (dup) return err(tr('Прибор с таким названием уже есть.'));
 
   if (editingId) {
     const f = find(editingId);
@@ -1365,7 +1574,7 @@ function deleteFixture() {
   if (!editingId) return;
   if (!delArmed) {
     delArmed = true;
-    const d = $('e-del'); d.textContent = 'Точно удалить? Нажмите ещё раз'; d.classList.add('armed');
+    const d = $('e-del'); d.textContent = tr('Точно удалить? Нажмите ещё раз'); d.classList.add('armed');
     haptic('warning');
     return;
   }
@@ -1377,7 +1586,7 @@ function deleteFixture() {
   closeLayer('edit');
   renderList();
   recompute();
-  showToast('Прибор удалён', 'Отменить', () => {
+  showToast(tr('Прибор удалён'), tr('Отменить'), () => {
     state.fixtures.splice(Math.min(idx, state.fixtures.length), 0, removed);
     aux.order = snapOrder;
     renderList();
@@ -1387,10 +1596,10 @@ function deleteFixture() {
 function duplicateFixture() {
   const src = editingId && find(editingId);
   if (!src) return;
-  if (state.fixtures.length >= MAX_FIXTURES) { showToast('Достигнут лимит приборов'); return; }
+  if (state.fixtures.length >= MAX_FIXTURES) { showToast(tr('Достигнут лимит приборов')); return; }
   const names = new Set(state.fixtures.map(f => f.name.toLowerCase()));
-  let name = (src.name + ' копия').slice(0, 40), n = 2;
-  while (names.has(name.toLowerCase())) name = (src.name.slice(0, 34) + ' копия ' + n++).slice(0, 40);
+  let name = (src.name + ' ' + tr('копия')).slice(0, 40), n = 2;
+  while (names.has(name.toLowerCase())) name = (src.name.slice(0, 34) + ' ' + tr('копия') + ' ' + n++).slice(0, 40);
   const copy = { id: uid(), cat: src.cat, name, w: src.w, modes: src.modes.slice(), mode: src.mode, qty: 0 };
   state.fixtures.splice(state.fixtures.indexOf(src) + 1, 0, copy);
   closeLayer('edit');
@@ -1402,7 +1611,7 @@ function duplicateFixture() {
 /* ---------- Буфер обмена ---------- */
 function copyText(text, okMsg) {
   const done = () => { haptic('light'); showToast(okMsg); };
-  const fail = () => { haptic('error'); showToast('Не удалось скопировать'); };
+  const fail = () => { haptic('error'); showToast(tr('Не удалось скопировать')); };
   const fallback = () => {
     try {
       const ta = document.createElement('textarea');
@@ -1424,20 +1633,20 @@ function patchText() {
   return [...byU.keys()].sort((a, b) => a - b).map(u =>
     `Universe ${u}\n` + byU.get(u).map(p => `${p.name} #${p.i}\t${p.a}–${p.a + p.ch - 1}`).join('\n')).join('\n\n');
 }
-function copyPatch() { const t = patchText(); if (t) copyText(t, 'Патч скопирован'); }
+function copyPatch() { const t = patchText(); if (t) copyText(t, tr('Патч скопирован')); }
 
 /* ---------- Порядок патча ---------- */
 function orderItems(items) { const used = items.filter(f => f.qty > 0); return used.length ? used : items; }
 function renderOrder() {
-  $('ord-who').textContent = 'Адреса идут сверху вниз. ' + (aux.lock ? 'Уже адресованные приборы закреплены и останутся на своих адресах.' : 'После перестановки отметки адресации сбросятся у приборов, чей адрес изменился.');
+  $('ord-who').textContent = tr('Адреса идут сверху вниз.') + ' ' + (aux.lock ? tr('Уже адресованные приборы закреплены и останутся на своих адресах.') : tr('После перестановки отметки адресации сбросятся у приборов, чей адрес изменился.'));
   const g = [...groups()];
   const mv = (act, v, d, off, label) => `<button class="mv" data-act="${act}" ${v} data-v="${d}"${off ? ' disabled' : ''} aria-label="${label}">${d < 0 ? '↑' : '↓'}</button>`;
   $('ord-list').innerHTML = g.map(([cat, items], ci) => {
     const list = orderItems(items), nu = state.settings.newUni.includes(cat), c = `data-cat="${esc(cat)}"`;
-    return `<div class="ord-cat"><div class="ord-row head"><span class="n">${esc(cat)}</span>${mv('moveCat', c, -1, ci === 0, 'Группу выше')}${mv('moveCat', c, 1, ci === g.length - 1, 'Группу ниже')}</div>`
-      + `<div class="ord-row"><button class="tog${nu ? ' on' : ''}" data-act="toggleNewUni" ${c} aria-pressed="${nu}">${nu ? '☑' : '☐'} Начинать с нового Universe</button></div>`
-      + list.map((f, i) => `<div class="ord-row"><span class="n">${esc(f.name)}${f.qty ? ' × ' + f.qty : ''}</span>${mv('moveFix', `data-id="${f.id}"`, -1, i === 0, 'Выше')}${mv('moveFix', `data-id="${f.id}"`, 1, i === list.length - 1, 'Ниже')}</div>`).join('') + '</div>';
-  }).join('') || '<div class="empty">Нет приборов.</div>';
+    return `<div class="ord-cat"><div class="ord-row head"><span class="n">${esc(cat)}</span>${mv('moveCat', c, -1, ci === 0, tr('Группу выше'))}${mv('moveCat', c, 1, ci === g.length - 1, tr('Группу ниже'))}</div>`
+      + `<div class="ord-row"><button class="tog${nu ? ' on' : ''}" data-act="toggleNewUni" ${c} aria-pressed="${nu}">${nu ? '☑' : '☐'} ${tr('Начинать с нового Universe')}</button></div>`
+      + list.map((f, i) => `<div class="ord-row"><span class="n">${esc(f.name)}${f.qty ? ' × ' + f.qty : ''}</span>${mv('moveFix', `data-id="${f.id}"`, -1, i === 0, tr('Выше'))}${mv('moveFix', `data-id="${f.id}"`, 1, i === list.length - 1, tr('Ниже'))}</div>`).join('') + '</div>';
+  }).join('') || `<div class="empty">${tr('Нет приборов')}.</div>`;
 }
 function orderChanged() { haptic('select'); renderList(); renderOrder(); recompute(true); }
 function moveCat(cat, d) {
@@ -1468,11 +1677,11 @@ function patchRows() {
   const { of } = phaseSplit();
   return patch.map((p, i) => { const f = byId.get(p.fid); return [p.u, p.a, p.a + p.ch - 1, p.ch, p.name, p.i, f.cat, f.w, 'L' + of[i]]; }).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
 }
-const PATCH_HEAD = ['Universe', 'Адрес', 'Конец', 'CH', 'Прибор', '№', 'Группа', 'Вт', 'Фаза'];
+const patchHead = () => ['Universe', tr('Адрес'), tr('Конец'), 'CH', tr('Прибор'), '№', tr('Группа'), tr('Вт'), tr('Фаза')];
 function csvText() {
   // кавычки по правилам CSV; значения, похожие на формулы, экранируются апострофом (названия могут прийти из чужого кода)
   const cell = v => { let t = String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[";\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-  return [PATCH_HEAD, ...patchRows()].map(r => r.map(cell).join(';')).join('\r\n');
+  return [patchHead(), ...patchRows()].map(r => r.map(cell).join(';')).join('\r\n');
 }
 function exportCsv() {
   if (!patch.length) return;
@@ -1480,12 +1689,12 @@ function exportCsv() {
   const name = 'patch-' + new Date().toISOString().slice(0, 10) + '.csv';
   const blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
   const download = () => {
-    if (inTg) return copyText(text, 'CSV скопирован — вставьте в таблицу');   // в Telegram скачивание файлов не работает
+    if (inTg) return copyText(text, tr('CSV скопирован — вставьте в таблицу'));   // в Telegram скачивание файлов не работает
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    showToast('Файл ' + name + ' сохранён');
+    showToast(tr('Файл {0} сохранён', name));
   };
   const touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   try {
@@ -1500,8 +1709,8 @@ function exportCsv() {
 function buildPrint() {
   const rows = patchRows();
   const unis = [...new Set(rows.map(r => r[0]))];
-  $('print-area').innerHTML = `<h2>${esc(curProf().name)} — патч-лист</h2><p>${new Date().toLocaleDateString('ru-RU')} · приборов: ${patch.length} · ${(totalW / 1000).toFixed(1)} кВт</p>`
-    + unis.map(u => `<h3>Universe ${u}</h3><table><tr>${PATCH_HEAD.slice(1).map(h => `<th>${h}</th>`).join('')}</tr>`
+  $('print-area').innerHTML = `<h2>${esc(profName(curProf()))} — ${tr('патч-лист')}</h2><p>${new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : lang)} · ${tr('приборов: {0}', patch.length)} · ${(totalW / 1000).toFixed(1)} ${tr('кВт')}</p>`
+    + unis.map(u => `<h3>Universe ${u}</h3><table><tr>${patchHead().slice(1).map(h => `<th>${h}</th>`).join('')}</tr>`
       + rows.filter(r => r[0] === u).map(r => `<tr>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('') + '</table>').join('');
 }
 function printPatch() { if (!patch.length) return; buildPrint(); window.print(); }
@@ -1511,7 +1720,7 @@ window.addEventListener('beforeprint', () => { if (patch.length) buildPrint(); }
 const APP_URL = location.protocol === 'https:' || location.protocol === 'http:' ? location.origin + location.pathname : 'https://agressiveruiner.github.io/';
 function hideQr() { $('qr-box').hidden = $('qr-hint').hidden = true; $('qr-box').innerHTML = ''; }
 function showQr() {
-  if (!window.qrcode) return showToast('QR-модуль не загрузился — проверьте связь');
+  if (!window.qrcode) return showToast(tr('QR-модуль не загрузился — проверьте связь'));
   try {
     const q = window.qrcode(0, 'L');
     q.addData(APP_URL + '#p=' + exportCode());
@@ -1519,7 +1728,7 @@ function showQr() {
     $('qr-box').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
     $('qr-box').hidden = $('qr-hint').hidden = false;
     $('qr-box').scrollIntoView({ block: 'nearest' });
-  } catch (e) { hideQr(); showToast('Профиль слишком большой для QR — отправьте код текстом'); }
+  } catch (e) { hideQr(); showToast(tr('Профиль слишком большой для QR — отправьте код текстом')); }
 }
 /* открыли по ссылке из QR: только показываем код, загрузку подтверждает человек */
 function readLink() {
@@ -1529,7 +1738,7 @@ function readLink() {
   stack.slice().forEach(closeLayer);
   openBackup();
   $('b-text').value = m[1];
-  showToast('Получен профиль — нажмите «Загрузить как новый»');
+  showToast(tr('Получен профиль — нажмите «Загрузить как новый»'));
 }
 
 /* ---------- Код профиля: поделиться / загрузить ---------- */
@@ -1571,14 +1780,14 @@ async function pasteBackup() {
   try {
     const t = await navigator.clipboard.readText();
     if (t && t.trim()) { $('b-text').value = t.trim(); $('b-err').textContent = ''; haptic('select'); }
-    else showToast('Буфер обмена пуст');
+    else showToast(tr('Буфер обмена пуст'));
   } catch (e) {
-    showToast('Вставьте код вручную в поле выше');
+    showToast(tr('Вставьте код вручную в поле выше'));
     try { $('b-text').focus(); } catch (x) {}
   }
 }
 function shareBackup() {
-  try { navigator.share({ title: 'Профиль DMX Master', text: $('b-text').value }).catch(() => {}); } catch (e) {}
+  try { navigator.share({ title: tr('Профиль DMX Master'), text: $('b-text').value }).catch(() => {}); } catch (e) {}
 }
 function readBackup() {
   try {
@@ -1586,7 +1795,7 @@ function readBackup() {
     if (!s2 || !s2.fixtures.length) throw new Error('empty');
     return s2;
   } catch (e) {
-    $('b-err').textContent = 'Не удалось прочитать код. Вставьте его целиком.';
+    $('b-err').textContent = tr('Не удалось прочитать код. Вставьте его целиком.');
     haptic('error');
     return null;
   }
@@ -1600,7 +1809,7 @@ function importBackup() {            // заменить текущий проф
   renderList();
   recompute(true);
   haptic('success');
-  showToast('Загружено приборов: ' + s2.fixtures.length, 'Отменить', () => {
+  showToast(tr('Загружено приборов: {0}', s2.fixtures.length), tr('Отменить'), () => {
     state = parseState(prev);
     aux.order = snapOrder;
     renderList();
@@ -1609,11 +1818,11 @@ function importBackup() {            // заменить текущий проф
 }
 function importNew() {               // загрузить как новый профиль
   const s2 = readBackup(); if (!s2) return;
-  const name = s2.name || 'Импорт';
+  const name = s2.name || tr('Импорт');
   if (!createProfile(name, s2)) return;
   closeLayer('backup');
   haptic('success');
-  showToast('Профиль «' + name.slice(0, 24) + '» загружен: ' + s2.fixtures.length + ' приб.');
+  showToast(tr('Профиль «{0}» загружен: {1} приб.', name.slice(0, 24), s2.fixtures.length));
 }
 
 /* ---------- Экран не гаснет при адресации ---------- */
@@ -1633,13 +1842,13 @@ function openSettings() {
 }
 function saveSettings() {
   const u = toInt($('s-uni').value), a = toInt($('s-addr').value);
-  if (u === null || u < 1 || u > 999) { $('s-err').textContent = 'Universe: от 1 до 999.'; haptic('error'); return; }
-  if (a === null || a < 1 || a > 512) { $('s-err').textContent = 'Адрес: от 1 до 512.'; haptic('error'); return; }
+  if (u === null || u < 1 || u > 999) { $('s-err').textContent = tr('Universe: от 1 до 999.'); haptic('error'); return; }
+  if (a === null || a < 1 || a > 512) { $('s-err').textContent = tr('Адрес: от 1 до 512.'); haptic('error'); return; }
   const moved = u !== state.settings.startUni || a !== state.settings.startAddr;
   state.settings.startUni = u; state.settings.startAddr = a;
   closeLayer('settings');
   recompute();
-  if (moved && aux.lock && history.length) showToast('Адресованные приборы остались на своих адресах');
+  if (moved && aux.lock && history.length) showToast(tr('Адресованные приборы остались на своих адресах'));
 }
 function resetQty() {
   closeLayer('settings');
@@ -1648,7 +1857,7 @@ function resetQty() {
 function resetLib() {
   if (!libArmed) {
     libArmed = true;
-    const r = $('s-reset'); r.textContent = 'Точно сбросить? Нажмите ещё раз'; r.classList.add('armed');
+    const r = $('s-reset'); r.textContent = tr('Точно сбросить? Нажмите ещё раз'); r.classList.add('armed');
     haptic('warning');
     return;
   }
@@ -1658,7 +1867,7 @@ function resetLib() {
   closeLayer('settings');
   renderList();
   recompute(true);
-  showToast('Библиотека сброшена', 'Отменить', () => {
+  showToast(tr('Библиотека сброшена'), tr('Отменить'), () => {
     state = parseState(prev);
     aux.order = snapOrder;
     renderList();
@@ -1744,10 +1953,11 @@ document.addEventListener('click', e => {
     case 'deleteFixture': deleteFixture(); break;
     case 'settings': openSettings(); break;
     case 'saveSettings': saveSettings(); break;
+    case 'lang': setLang(el.dataset.v); break;
     case 'resetQty': resetQty(); break;
     case 'resetLib': resetLib(); break;
     case 'openBackup': closeLayer('settings'); closeLayer('profiles'); openBackup(); break;
-    case 'copyBackup': copyText($('b-text').value, 'Код скопирован'); break;
+    case 'copyBackup': copyText($('b-text').value, tr('Код скопирован')); break;
     case 'shareBackup': shareBackup(); break;
     case 'importNew': importNew(); break;
     case 'openProfiles': openProfiles(); break;
@@ -1757,7 +1967,7 @@ document.addEventListener('click', e => {
     case 'pfCancel': pfCloseForm(); break;
     case 'pfOk': pfOk(el.dataset.v); break;
     case 'pfDelete':
-      if (!pfDelArmed) { pfDelArmed = true; el.textContent = 'Точно удалить? Нажмите ещё раз'; el.classList.add('armed'); haptic('warning'); break; }
+      if (!pfDelArmed) { pfDelArmed = true; el.textContent = tr('Точно удалить? Нажмите ещё раз'); el.classList.add('armed'); haptic('warning'); break; }
       resetPfDel(); deleteProfile(prof.active); renderProfiles();
       break;
     case 'pasteBackup': pasteBackup(); break;

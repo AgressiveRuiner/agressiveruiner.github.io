@@ -253,3 +253,69 @@ test.describe('закрепление адресов', () => {
     }
   });
 });
+
+test.describe('язык', () => {
+  const cyrillic = /[А-Яа-яЁё]/;
+  const pickLang = async (p, l) => { await p.click('header [data-act=settings]'); await p.click(`[data-act=lang][data-v=${l}]`); };
+  /* видимый текст и подписи для экранного диктора, кроме названий языков */
+  const leftovers = p => p.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('body *:not(script):not(style)').forEach(el => {
+      if (el.closest('[data-act=lang]')) return;
+      for (const n of el.childNodes) if (n.nodeType === 3) out.push(n.data);
+      for (const a of ['aria-label', 'placeholder']) out.push(el.getAttribute(a) || '');
+    });
+    return out.filter(x => /[А-Яа-яЁё]/.test(x));
+  });
+
+  for (const [l, word] of [['en', 'Settings'], ['ro', 'Setări']]) {
+    test(`${l}: на экранах не остаётся русского`, async ({ page }) => {
+      await pickLang(page, l);
+      await expect(page.locator('html')).toHaveAttribute('lang', l);
+      await expect(page.locator('#layer-settings .t')).toHaveText(word);
+      await page.click('#layer-settings [data-act=openOrder]');
+      expect(await leftovers(page)).toEqual([]);
+      await page.click('#layer-order [data-act=close]');
+      await setQty(page, 'Scenius Profile', 20);
+      expect(await leftovers(page)).toEqual([]);
+      await page.click('#fabs [data-act=openPwr]');
+      expect(await leftovers(page)).toEqual([]);
+      await page.click('#layer-pwr [data-act=close]');
+      await openAddr(page);
+      await page.click('[data-act=toggleDip]');
+      await page.click('#a-next');
+      await page.click('#a-lock');
+      expect(await leftovers(page)).toEqual([]);
+      await closeAddr(page);
+      await page.click('#prof-chip');
+      await page.click('[data-act=pfNew]');
+      expect(await leftovers(page)).toEqual([]);
+      await page.click('#layer-profiles [data-act=close]');
+      await card(page, 'Mythos').locator('[data-act=edit]').click();
+      await page.click('#e-del');
+      expect(await leftovers(page)).toEqual([]);
+      await page.click('#e-del');
+      await expect(page.locator('#toast')).not.toHaveText(cyrillic);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', l);
+    });
+  }
+
+  test('возвращается русский', async ({ page }) => {
+    await pickLang(page, 'ro');
+    await page.click('[data-act=lang][data-v=ru]');
+    await page.click('#layer-settings [data-act=saveSettings]');
+    await expect(page.locator('#prof-name')).toHaveText('Основной');
+    await expect(page.locator('.add-btn')).toContainText('Новый прибор');
+    await expect(card(page, 'Mythos')).toContainText('750 Вт');
+  });
+
+  for (const [locale, l] of [['ro-MD', 'ro'], ['en-US', 'en'], ['de-DE', 'en'], ['ru-RU', 'ru']]) {
+    test.describe(locale, () => {
+      test.use({ locale });
+      test(`язык телефона ${locale}: ${l}`, async ({ page }) => {
+        await expect(page.locator('html')).toHaveAttribute('lang', l);
+      });
+    });
+  }
+});
