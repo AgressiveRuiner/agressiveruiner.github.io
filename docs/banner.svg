@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="DMX Master Pro: патч, адреса и нагрузка света в телефоне">
+  <rect width="1200" height="320" rx="20" fill="#007AFF"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#fff">
+    <text x="72" y="150" font-size="76" font-weight="700">DMX Master Pro</text>
+    <text x="75" y="206" font-size="28" fill="#dcecff">Патч, адреса и нагрузка света в телефоне</text>
+  </g>
+  <g fill="#0047A0">
+    <rect x="850" y="70" width="50" height="180"/><rect x="920" y="70" width="50" height="180"/>
+    <rect x="990" y="70" width="50" height="180"/><rect x="1060" y="70" width="50" height="180"/>
+  </g>
+  <g fill="#fff">
+    <rect x="857" y="77" width="36" height="76"/><rect x="927" y="167" width="36" height="76"/>
+    <rect x="997" y="77" width="36" height="76"/><rect x="1067" y="167" width="36" height="76"/>
+  </g>
+</svg>
