@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="DMX Master Pro: патч, адреса и нагрузка света в телефоне">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="DMX Master: патч, адреса и нагрузка света в телефоне">
   <rect width="1200" height="320" rx="20" fill="#007AFF"/>
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#fff">
-    <text x="72" y="150" font-size="76" font-weight="700">DMX Master Pro</text>
+    <text x="72" y="150" font-size="76" font-weight="700">DMX Master</text>
     <text x="75" y="206" font-size="28" fill="#dcecff">Патч, адреса и нагрузка света в телефоне</text>
   </g>
   <g fill="#0047A0">

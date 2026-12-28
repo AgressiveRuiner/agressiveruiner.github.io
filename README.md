@@ -1,4 +1,4 @@
-![DMX Master Pro](docs/banner.svg)
+![DMX Master](docs/banner.svg)
 
 ### [Открыть приложение](https://agressiveruiner.github.io/)
 

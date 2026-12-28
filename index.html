@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#F2F2F7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="DMX Pro">
+<meta name="apple-mobile-web-app-title" content="DMX Master">
 <meta name="format-detection" content="telephone=no">
-<title>DMX Pro Master v12 by SoloSiden</title>
+<title>DMX Master v12 by SoloSiden</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -239,7 +239,7 @@ body.typing .fab-group{display:none!important}
 <body>
 
 <header class="top">
-  <h1>DMX Master Pro</h1>
+  <h1>DMX Master</h1>
   <button class="icon-btn" data-act="settings" aria-label="Настройки">⚙︎</button>
 </header>
 
@@ -336,7 +336,7 @@ body.typing .fab-group{display:none!important}
     <button class="btn plain" data-act="resetQty">Обнулить все количества</button>
     <button class="btn plain" data-act="openBackup">Поделиться / загрузить профиль…</button>
     <button class="btn danger" id="s-reset" data-act="resetLib">Сбросить библиотеку приборов</button>
-    <div class="ver">DMX Pro Master v12 · SoloSiden</div>
+    <div class="ver">DMX Master v12 · SoloSiden</div>
   </div>
 </div>
 
@@ -1480,7 +1480,7 @@ async function pasteBackup() {
   }
 }
 function shareBackup() {
-  try { navigator.share({ title: 'Профиль DMX Pro', text: $('b-text').value }).catch(() => {}); } catch (e) {}
+  try { navigator.share({ title: 'Профиль DMX Master', text: $('b-text').value }).catch(() => {}); } catch (e) {}
 }
 function readBackup() {
   try {
@@ -1743,7 +1743,7 @@ function makeIcon() {
     g.fillStyle = gr; g.fillRect(0, 0, 180, 180);
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '800 62px -apple-system, Helvetica, Arial, sans-serif'; g.fillText('DMX', 90, 78);
-    g.globalAlpha = .85; g.font = '700 28px -apple-system, Helvetica, Arial, sans-serif'; g.fillText('PRO', 90, 128);
+    g.globalAlpha = .85; g.font = '700 28px -apple-system, Helvetica, Arial, sans-serif'; g.fillText('MASTER', 90, 128);
     const url = c.toDataURL('image/png');
     ['apple-touch-icon', 'icon'].forEach(rel => { const l = document.createElement('link'); l.rel = rel; l.href = url; document.head.appendChild(l); });
   } catch (e) {}
