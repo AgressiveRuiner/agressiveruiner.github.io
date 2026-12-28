@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DMX Master">
 <meta name="format-detection" content="telephone=no">
-<title>DMX Master v12 by SoloSiden</title>
+<title>DMX Master v13 by SoloSiden</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -293,6 +293,8 @@ body.typing .fab-group{display:none!important}
       </div>
       <button class="btn primary next-btn" id="a-next" data-act="pickNext">Далее</button>
       <div class="grid" id="c-btns"></div>
+      <button class="chip" id="a-lock" style="margin-top:20px" data-act="toggleLock"></button>
+      <div class="who" id="a-lock-hint"></div>
       <div class="hist">
         <small>История (Last 5):</small>
         <div id="history-content" style="margin-top:8px"></div>
@@ -336,7 +338,7 @@ body.typing .fab-group{display:none!important}
     <button class="btn plain" data-act="resetQty">Обнулить все количества</button>
     <button class="btn plain" data-act="openBackup">Поделиться / загрузить профиль…</button>
     <button class="btn danger" id="s-reset" data-act="resetLib">Сбросить библиотеку приборов</button>
-    <div class="ver">DMX Master v12 · SoloSiden</div>
+    <div class="ver">DMX Master v13 · SoloSiden</div>
   </div>
 </div>
 
@@ -348,7 +350,7 @@ body.typing .fab-group{display:none!important}
       <span></span><span class="t">Порядок патча</span>
       <button class="link bold" data-act="close" data-layer="order">Готово</button>
     </div>
-    <div class="who">Адреса идут сверху вниз. После перестановки отметки адресации сбросятся у приборов, чей адрес изменился.</div>
+    <div class="who" id="ord-who"></div>
     <div id="ord-list"></div>
   </div>
 </div>
@@ -550,9 +552,9 @@ let state = load();
 
 /* Состояние интерфейса и прогресс адресации — отдельно, чтобы не ломать формат библиотеки.
    order — ключи уже адресованных строк патча, последние сверху. */
-const aux = { order: [], collapsed: [], onlyUsed: false, mig10: false, dip: false, dipM1: false };
+const aux = { order: [], collapsed: [], onlyUsed: false, mig10: false, dip: false, dipM1: false, lock: true };
 function loadAux() {
-  aux.order = []; aux.collapsed = []; aux.onlyUsed = false; aux.mig10 = false; aux.dip = false; aux.dipM1 = false;
+  aux.order = []; aux.collapsed = []; aux.onlyUsed = false; aux.mig10 = false; aux.dip = false; aux.dipM1 = false; aux.lock = true;
   try {
     const a = JSON.parse(store.get(AUX_KEY) || 'null');
     if (!a) return;
@@ -561,6 +563,7 @@ function loadAux() {
     aux.onlyUsed = !!a.onlyUsed;
     aux.mig10 = !!a.mig10;
     aux.dip = !!a.dip; aux.dipM1 = !!a.dipM1;
+    aux.lock = a.lock !== false;
   } catch (e) {}
 }
 const ui = { q: '' };
@@ -806,19 +809,59 @@ function groups() {
 
 /* ---------- Расчёт патча ---------- */
 let patch = [], totalW = 0, truncated = false, overflowed = false;
+/* Закреплённые адреса: отметка адресации держит прибор на его месте. Ключ — «прибор:№:», значение — место.
+   Если два места пересеклись, остаётся более новая отметка. */
+function lockedSpots() {
+  const spots = new Map(), byU = new Map();
+  if (!aux.lock) return { spots, byU };
+  const fx = new Map(state.fixtures.map(f => [f.id, f]));
+  const cand = new Map(), taken = new Map();
+  for (const k of aux.order) {
+    const [fid, ...n] = k.split(':');
+    const [i, u, a, ch] = n.map(Number), f = fx.get(fid), id = fid + ':' + i + ':';
+    if (!f || !(i >= 1 && i <= f.qty) || ch !== f.mode || !(u >= 1) || !(a >= 1 && a + ch - 1 <= 512) || cand.has(id)) continue;
+    const t = taken.get(u) || [];
+    if (t.some(p => a <= p.end && a + ch - 1 >= p.a)) continue;
+    const p = { u, a, end: a + ch - 1 };
+    t.push(p); taken.set(u, t); cand.set(id, p);
+  }
+  // отметки одного прибора идут подряд с №1 — как в прогрессе адресации
+  for (const f of state.fixtures) for (let i = 1; i <= f.qty; i++) {
+    const id = f.id + ':' + i + ':', p = cand.get(id);
+    if (!p) break;
+    spots.set(id, p);
+    if (!byU.has(p.u)) byU.set(p.u, []);
+    byU.get(p.u).push(p);
+  }
+  return { spots, byU };
+}
 function computePatch() {
   const res = [];
+  const { spots, byU } = lockedSpots();
   truncated = false; overflowed = false;
   const newUni = state.settings.newUni || [];
   let u = state.settings.startUni, a = state.settings.startAddr;
   outer:
   for (const [cat, items] of groups()) {
-    if (newUni.includes(cat) && res.length && a > 1 && items.some(f => f.qty > 0)) { u++; a = 1; }
+    const first = items.find(f => f.qty > 0);
+    if (first && newUni.includes(cat) && res.length && a > 1 && !spots.has(first.id + ':1:')) { u++; a = 1; }
     for (const f of items) {
       const ch = f.mode;
       for (let i = 1; i <= f.qty; i++) {
         if (res.length >= MAX_ROWS) { truncated = true; break outer; }
-        if (a + ch - 1 > 512) { u++; a = 1; overflowed = true; }  // прибор не делится между универсами
+        const spot = spots.get(f.id + ':' + i + ':');
+        if (spot) {                                               // закреплён: место не меняется, следующие идут после него
+          res.push({ fid: f.id, name: f.name, i, u: spot.u, a: spot.a, ch });
+          if (spot.u > u && a + ch - 1 > 512) overflowed = true;
+          if (spot.u > u || (spot.u === u && spot.end >= a)) { u = spot.u; a = spot.end + 1; }
+          continue;
+        }
+        for (;;) {
+          if (a + ch - 1 > 512) { u++; a = 1; overflowed = true; }  // прибор не делится между универсами
+          const hit = (byU.get(u) || []).find(p => a <= p.end && a + ch - 1 >= p.a);
+          if (!hit) break;
+          a = hit.end + 1;                                        // место занято закреплённым прибором
+        }
         res.push({ fid: f.id, name: f.name, i, u, a, ch });
         a += ch;
       }
@@ -913,6 +956,8 @@ function syncCards() {
 }
 
 /* ---------- Результаты ---------- */
+/* patch идёт в порядке групп; с закреплёнными адресами это не всегда порядок адресов */
+const patchByAddr = () => patch.slice().sort((x, y) => x.u - y.u || x.a - y.a);
 function renderResults() {
   const res = $('result-area');
   if (!patch.length) {
@@ -922,7 +967,7 @@ function renderResults() {
   }
   $('fabs').style.display = 'flex';
   const byU = new Map();
-  patch.forEach(p => { if (!byU.has(p.u)) byU.set(p.u, []); byU.get(p.u).push(p); });
+  patchByAddr().forEach(p => { if (!byU.has(p.u)) byU.set(p.u, []); byU.get(p.u).push(p); });
   const totalCh = patch.reduce((s, p) => s + p.ch, 0);
   let html = `<div class="summary"><div><b>${patch.length}</b><span>приборов</span></div><div><b>${totalCh}</b><span>каналов</span></div><div><b>${byU.size}</b><span>Universe</span></div></div>`;
   if (overflowed) html += '<div class="note">Прибор не может делиться между универсами — не поместившиеся приборы перенесены в следующий Universe.</div>';
@@ -932,7 +977,7 @@ function renderResults() {
     const pct = Math.min(100, end / 512 * 100);
     html += `<div class="u-head"><span>Universe ${u}</span><span>${end}/512</span></div>
       <div class="p-bar"><div class="p-bar-fill" style="width:${pct}%;background:${pct > 90 ? 'var(--red)' : 'var(--blue)'}"></div></div>
-      <div class="plist">${rows.map(p => `<div class="prow"><span>${esc(p.name)} #${p.i}</span><span class="paddr"><b>${p.a}</b><small>–${p.a + p.ch - 1}</small></span></div>`).join('')}</div>`;
+      <div class="plist">${rows.map(p => `<div class="prow"><span>${esc(p.name)} #${p.i}${aux.lock && p.i <= (progress[p.fid] || 0) ? ' <span role="img" aria-label="закреплён">🔒</span>' : ''}</span><span class="paddr"><b>${p.a}</b><small>–${p.a + p.ch - 1}</small></span></div>`).join('')}</div>`;
   });
   if (truncated) html += `<div class="note">Показаны первые ${MAX_ROWS} приборов.</div>`;
   html += '<button class="btn plain" data-act="openOrder" style="margin-top:20px">⇅ Порядок патча</button>';
@@ -945,7 +990,7 @@ function renderResults() {
 function updateFabs() {
   $('fab-pwr').textContent = (totalW / 1000).toFixed(1) + ' кВт';
   if (!patch.length) { $('fab-addr').textContent = ''; return; }
-  const u0 = patch[0].u, u1 = patch[patch.length - 1].u;
+  const sorted = patchByAddr(), u0 = sorted[0].u, u1 = sorted[sorted.length - 1].u;
   const us = u0 === u1 ? 'U' + u0 : 'U' + u0 + '–' + u1;
   const done = history.length;
   $('fab-addr').textContent = (done > 0 ? done + '/' + patch.length : patch.length + ' шт') + ' · ' + us;
@@ -960,6 +1005,12 @@ function renderAddr() {
   $('uni-info-box').innerHTML = cur ? `<span class="badge">UNIVERSE ${cur.u}</span>` : '';
 
   renderDip(cur);
+
+  const lb = $('a-lock');
+  lb.textContent = aux.lock ? '🔒 Адреса закреплены' : '🔓 Адреса не закреплены';
+  lb.classList.toggle('on', aux.lock);
+  lb.setAttribute('aria-pressed', aux.lock ? 'true' : 'false');
+  $('a-lock-hint').textContent = aux.lock ? 'Адресованные приборы не сдвигаются, новые встают на свободные адреса.' : 'При изменении количества адреса могут сдвинуться.';
 
   const total = patch.length, done = history.length;
   $('a-count').textContent = total ? `Адресовано ${done} из ${total}` : '';
@@ -1004,9 +1055,7 @@ function pick(fid) {
   if (!p) return;
   // у прибора один адрес: новая отметка заменяет прежнюю
   aux.order = [rowKey(p), ...aux.order.filter(k => !k.startsWith(unitKey(p)))];
-  syncProgress();
-  save();
-  renderAddr(); updateFabs();
+  recompute(); renderAddr(); updateFabs();   // экран адресации — сразу, список — в следующем кадре
   haptic(allDone() ? 'success' : 'medium');
 }
 function pickNext() {
@@ -1017,18 +1066,22 @@ function undo() {
   if (!history.length) return;
   const last = rowKey(history[0]);
   aux.order = aux.order.filter(k => k !== last);
-  syncProgress();
   haptic('select');
-  save();
-  renderAddr(); updateFabs();
+  recompute(); renderAddr(); updateFabs();
 }
 function resetProgress() {
   if (!aux.order.length) return;
   const snap = aux.order.slice();
   aux.order = [];
-  syncProgress(); renderAddr(); updateFabs(); save();
+  recompute(); renderAddr(); updateFabs();
   haptic('warning');
-  showToast('Прогресс сброшен', 'Отменить', () => { aux.order = snap; syncProgress(); renderAddr(); updateFabs(); save(); });
+  showToast('Прогресс сброшен', 'Отменить', () => { aux.order = snap; recompute(); });
+}
+function toggleLock() {
+  aux.lock = !aux.lock;
+  haptic('select');
+  recompute(); renderAddr(); updateFabs();
+  showToast(aux.lock ? 'Адресованные приборы закреплены' : 'Адреса снова идут подряд и могут сдвигаться');
 }
 
 /* ---------- Нагрузка ---------- */
@@ -1323,7 +1376,7 @@ function copyText(text, okMsg) {
 }
 function patchText() {
   const byU = new Map();
-  patch.forEach(p => { if (!byU.has(p.u)) byU.set(p.u, []); byU.get(p.u).push(p); });
+  patchByAddr().forEach(p => { if (!byU.has(p.u)) byU.set(p.u, []); byU.get(p.u).push(p); });
   return [...byU.keys()].sort((a, b) => a - b).map(u =>
     `Universe ${u}\n` + byU.get(u).map(p => `${p.name} #${p.i}\t${p.a}–${p.a + p.ch - 1}`).join('\n')).join('\n\n');
 }
@@ -1332,6 +1385,7 @@ function copyPatch() { const t = patchText(); if (t) copyText(t, 'Патч ск�
 /* ---------- Порядок патча ---------- */
 function orderItems(items) { const used = items.filter(f => f.qty > 0); return used.length ? used : items; }
 function renderOrder() {
+  $('ord-who').textContent = 'Адреса идут сверху вниз. ' + (aux.lock ? 'Уже адресованные приборы закреплены и останутся на своих адресах.' : 'После перестановки отметки адресации сбросятся у приборов, чей адрес изменился.');
   const g = [...groups()];
   const mv = (act, v, d, off, label) => `<button class="mv" data-act="${act}" ${v} data-v="${d}"${off ? ' disabled' : ''} aria-label="${label}">${d < 0 ? '↑' : '↓'}</button>`;
   $('ord-list').innerHTML = g.map(([cat, items], ci) => {
@@ -1368,7 +1422,7 @@ function toggleNewUni(cat) {
 function patchRows() {
   const byId = new Map(state.fixtures.map(f => [f.id, f]));
   const { of } = phaseSplit();
-  return patch.map((p, i) => { const f = byId.get(p.fid); return [p.u, p.a, p.a + p.ch - 1, p.ch, p.name, p.i, f.cat, f.w, 'L' + of[i]]; });
+  return patch.map((p, i) => { const f = byId.get(p.fid); return [p.u, p.a, p.a + p.ch - 1, p.ch, p.name, p.i, f.cat, f.w, 'L' + of[i]]; }).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
 }
 const PATCH_HEAD = ['Universe', 'Адрес', 'Конец', 'CH', 'Прибор', '№', 'Группа', 'Вт', 'Фаза'];
 function csvText() {
@@ -1537,9 +1591,11 @@ function saveSettings() {
   const u = toInt($('s-uni').value), a = toInt($('s-addr').value);
   if (u === null || u < 1 || u > 999) { $('s-err').textContent = 'Universe: от 1 до 999.'; haptic('error'); return; }
   if (a === null || a < 1 || a > 512) { $('s-err').textContent = 'Адрес: от 1 до 512.'; haptic('error'); return; }
+  const moved = u !== state.settings.startUni || a !== state.settings.startAddr;
   state.settings.startUni = u; state.settings.startAddr = a;
   closeLayer('settings');
   recompute();
+  if (moved && aux.lock && history.length) showToast('Адресованные приборы остались на своих адресах');
 }
 function resetQty() {
   closeLayer('settings');
@@ -1634,6 +1690,7 @@ document.addEventListener('click', e => {
     case 'moveCat': moveCat(el.dataset.cat, +el.dataset.v); break;
     case 'moveFix': moveFix(id, +el.dataset.v); break;
     case 'toggleNewUni': toggleNewUni(el.dataset.cat); break;
+    case 'toggleLock': toggleLock(); break;
     case 'toggleDip': aux.dip = !aux.dip; haptic('select'); save(); renderAddr(); break;
     case 'dipBase': aux.dipM1 = el.dataset.v === '1'; haptic('select'); save(); renderAddr(); break;
     case 'toastAction': { const fn = toastFn; hideToast(); if (fn) fn(); break; }

@@ -1,5 +1,5 @@
 /* Офлайн: сначала сеть (чтобы обновления приходили сразу), без неё или при слабой связи — копия из кэша */
-const CACHE = 'dmxpro-v12';
+const CACHE = 'dmxpro-v13';
 const FILES = ['./', 'index.html', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const URLS = FILES.map(f => new URL(f, self.location).href);
 

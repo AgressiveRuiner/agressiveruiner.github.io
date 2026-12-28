@@ -8,6 +8,8 @@ const openAddr = p => p.click('#fabs [data-act=openAddr]');
 const closeAddr = p => p.click('#layer-addr [data-act=close]');
 const openBackup = async p => { await p.click('[data-act=settings]'); await p.click('#layer-settings [data-act=openBackup]'); };
 
+const toggleLock = async p => { await openAddr(p); await p.click('#a-lock'); await closeAddr(p); };
+
 async function addressAll(p) {
   await openAddr(p);
   while (await p.locator('#a-next').isEnabled()) await p.click('#a-next');
@@ -28,7 +30,8 @@ test.describe('отметки адресации', () => {
     await expect(marks(page)).toHaveText('14/14 · U1');
   });
 
-  test('возвращаются после случайного «−» и «+»', async ({ page }) => {
+  test('возвращаются после случайного «−» и «+» без закрепления', async ({ page }) => {
+    await toggleLock(page);
     await card(page, 'Scenius Profile').locator('[data-act=dec]').click();
     await expect(marks(page)).toHaveText('3/13 · U1');
     await card(page, 'Scenius Profile').locator('[data-act=inc]').click();
@@ -66,6 +69,7 @@ test.describe('отметки адресации', () => {
   });
 
   test('старая отметка не возвращается, если прибор уже переадресован', async ({ page }) => {
+    await toggleLock(page);
     await card(page, 'Scenius Profile').locator('[data-act=dec]').click();
     await openAddr(page);
     await page.click('#c-btns .addr-btn:has-text("Mythos")');   // Mythos #1 получил новый адрес
@@ -122,5 +126,130 @@ test.describe('код профиля', () => {
     await page.click('[data-act=importNew]');
     await expect(page.locator('#prof-name')).toHaveText('Старый');
     await expect(mode(page)).toHaveValue('35');
+  });
+});
+
+test.describe('закрепление адресов', () => {
+  /* [{ name, a, end, locked }] по универсам из списка на главном экране */
+  const rows = p => p.evaluate(() => [...document.querySelectorAll('#result-area .plist')].flatMap(l => {
+    const u = +l.previousElementSibling.previousElementSibling.children[0].textContent.match(/Universe (\d+)/)[1];
+    return [...l.querySelectorAll('.prow')].map(r => {
+      const t = r.children[0].textContent, [, a, end] = r.children[1].textContent.match(/(\d+)–(\d+)/);
+      return { name: t.replace('🔒', '').trim(), at: u + ':' + a, u, a: +a, end: +end, locked: t.includes('🔒') };
+    });
+  }));
+  const at = async p => Object.fromEntries((await rows(p)).map(r => [r.name, r.at]));
+  const step = (p, name, act) => card(p, name).locator(`[data-act=${act}]`).click();
+  const frame = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const rig = async p => {
+    await setQty(p, 'Scenius Profile', 4);
+    await setQty(p, 'Mythos', 6);
+    await setQty(p, 'K-20 B-EYE', 4);
+  };
+
+  test('добавленный прибор встаёт после адресованных, остальные на месте', async ({ page }) => {
+    await rig(page); await addressAll(page);
+    const before = await at(page);
+    await step(page, 'Scenius Profile', 'inc');
+    await expect(marks(page)).toHaveText('14/15 · U1');
+    expect(await at(page)).toEqual({ ...before, 'Scenius Profile #5': '1:469' });
+  });
+
+  test('удаление прибора не сдвигает остальные, в том числе после перезагрузки', async ({ page }) => {
+    await rig(page); await addressAll(page);
+    const before = await at(page);
+    await step(page, 'Scenius Profile', 'dec');
+    await expect(marks(page)).toHaveText('13/13 · U1');
+    delete before['Scenius Profile #4'];
+    expect(await at(page)).toEqual(before);
+    await page.waitForTimeout(400);
+    await page.reload();
+    await expect(marks(page)).toHaveText('13/13 · U1');
+    expect(await at(page)).toEqual(before);
+  });
+
+  test('отметка вразнобой не двигает неадресованные приборы', async ({ page }) => {
+    await setQty(page, 'Mythos', 17);          // 510 каналов: следующий прибор уходит в U2
+    await setQty(page, 'Stormy', 1);
+    await setQty(page, 'Blinder BIS', 3);
+    await page.click('#result-area [data-act=openOrder]');
+    await page.click('[data-act=toggleNewUni][data-cat=Strobes]');
+    await page.click('#layer-order [data-act=close]');
+    const before = await at(page);
+    for (const n of ['Stormy', 'Blinder BIS', 'Mythos', 'Blinder BIS']) {
+      await openAddr(page);
+      await page.click(`#c-btns .addr-btn:has-text("${n}")`);
+      await closeAddr(page);
+      await frame(page);
+      expect(await at(page)).toEqual(before);
+    }
+  });
+
+  test('отключение сдвигает адреса подряд, включение возвращает', async ({ page }) => {
+    await rig(page); await addressAll(page);
+    await step(page, 'Scenius Profile', 'inc');
+    await frame(page);
+    const locked = await at(page);
+    await toggleLock(page);
+    await expect(marks(page)).toHaveText('4/15 · U1');
+    expect((await at(page))['Scenius Profile #5']).toBe('1:149');
+    await toggleLock(page);
+    await expect(marks(page)).toHaveText('14/15 · U1');
+    expect(await at(page)).toEqual(locked);
+  });
+
+  test('смена режима снимает отметки только у этого прибора', async ({ page }) => {
+    await rig(page); await addressAll(page);
+    const before = await at(page);
+    await card(page, 'K-20 B-EYE').locator('select').selectOption('21');
+    await expect(marks(page)).toHaveText('10/14 · U1');
+    const after = await at(page);
+    for (const n of Object.keys(before).filter(n => !n.startsWith('K-20'))) expect(after[n]).toBe(before[n]);
+  });
+
+  test('перестановка групп и начальный адрес не трогают адресованные', async ({ page }) => {
+    await rig(page); await addressAll(page);
+    const before = await at(page);
+    await page.click('#result-area [data-act=openOrder]');
+    await page.click('[data-act=moveCat][data-cat=Washes][data-v="-1"]');
+    await page.click('#layer-order [data-act=close]');
+    await page.click('[data-act=settings]');
+    await page.fill('#s-addr', '100');
+    await page.click('[data-act=saveSettings]');
+    await frame(page);
+    expect(await at(page)).toEqual(before);
+  });
+
+  test('сброс прогресса снова ставит адреса подряд', async ({ page }) => {
+    await rig(page); await addressAll(page);
+    await step(page, 'Scenius Profile', 'dec');
+    await openAddr(page); await page.click('[data-act=resetProgress]'); await closeAddr(page);
+    await expect(marks(page)).toHaveText('13 шт · U1');
+    expect((await at(page))['Mythos #1']).toBe('1:112');
+  });
+
+  test('случайные изменения: без наложений, отмеченные не двигаются', async ({ page }) => {
+    const names = ['Scenius Profile', 'Mythos', 'K-20 B-EYE', 'Stormy', 'Blinder BIS'];
+    let seed = 7;
+    const rnd = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % 9973 % n;
+    await rig(page);
+    for (let k = 0; k < 70; k++) {
+      const prev = (await rows(page)).filter(r => r.locked), op = rnd(4), n = names[rnd(names.length)];
+      if (op === 0) await step(page, n, 'dec');
+      else if (op === 1) await setQty(page, n, rnd(9));
+      else if (op === 2) await step(page, n, 'inc');
+      else if (await page.locator('#fabs').isVisible()) {
+        await openAddr(page);
+        for (let j = 0; j < 3 && await page.locator('#a-next').isEnabled(); j++) await page.click('#a-next');
+        await closeAddr(page);
+      }
+      await frame(page);
+      const now = await rows(page), pos = new Map(now.map(r => [r.name, r]));
+      now.forEach((r, i) => {
+        expect(r.end).toBeLessThanOrEqual(512);
+        if (i && now[i - 1].u === r.u) expect(r.a).toBeGreaterThan(now[i - 1].end);
+      });
+      for (const r of prev) if (pos.has(r.name)) expect(pos.get(r.name)).toEqual(r);
+    }
   });
 });

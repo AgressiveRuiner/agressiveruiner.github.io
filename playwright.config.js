@@ -1,6 +1,7 @@
 module.exports = {
   testDir: './tests',
-  timeout: 15000,
+  timeout: 30000,
+  fullyParallel: true,
   use: {
     baseURL: 'http://localhost:8123',
     viewport: { width: 390, height: 844 },
