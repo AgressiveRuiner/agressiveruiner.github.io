@@ -38,5 +38,8 @@
 | `sw.js` | работа без интернета |
 | `manifest.webmanifest` | установка на главный экран |
 | `qrcode.js` | генератор QR-кодов, автор Kazuhiko Arase, лицензия MIT |
+| `tests/` | автотесты в браузере (Playwright), для работы приложения не нужны |
 
 Локальный запуск: `python -m http.server`, затем откройте `http://localhost:8000`.
+
+Тесты: `npm install`, `npx playwright install chromium`, затем `npm test`.

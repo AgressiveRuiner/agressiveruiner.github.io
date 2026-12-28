@@ -388,7 +388,7 @@ body.typing .fab-group{display:none!important}
     <div class="field">
       <label for="b-text">Код текущего профиля</label>
       <textarea id="b-text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>
-      <small>Скопируйте код и отправьте человеку в чат. Он вставит его сюда и нажмёт «Загрузить как новый профиль». Приборы и мощности переедут, количества — нет.</small>
+      <small>Скопируйте код и отправьте человеку в чат. Он вставит его сюда и нажмёт «Загрузить как новый профиль». Приборы, мощности и режимы переедут, количества — нет.</small>
     </div>
     <div class="err" id="b-err"></div>
     <button class="btn plain" data-act="copyBackup">📋 Скопировать код</button>
@@ -580,7 +580,7 @@ function saveNow() {
   clearTimeout(saveT); saveT = null;
   const sj = JSON.stringify(state);
   store.set(KEY, sj);
-  store.set(AUX_KEY, JSON.stringify(aux));
+  store.set(AUX_KEY, JSON.stringify({ ...aux, order: history.map(rowKey) }));   // «спящие» отметки живут только до закрытия приложения
   if (sj !== lastStateJson) {          // изменилась именно библиотека/количества — помечаем время и отправляем в облако
     lastStateJson = sj;
     const e = curProf(); if (e) { e.ts = Date.now(); saveProfMeta(); }
@@ -829,9 +829,13 @@ function computePatch() {
 
 /* ---------- Прогресс адресации ----------
    Строка патча считается адресованной, пока её (прибор, №, universe, адрес, каналы) не изменились.
-   Поэтому добавление/удаление приборов сбрасывает только то, что реально сдвинулось, а не всё. */
+   Поэтому добавление/удаление приборов сбрасывает только то, что реально сдвинулось, а не всё.
+   Сдвинувшиеся отметки остаются в aux.order «спящими» и возвращаются, если адрес снова совпал (случайный «−» и «+»). */
 let progress = {}, history = [];
-const rowKey = p => p.fid + ':' + p.i + ':' + p.u + ':' + p.a + ':' + p.ch;
+const unitKey = p => p.fid + ':' + p.i + ':';
+const rowKey = p => unitKey(p) + p.u + ':' + p.a + ':' + p.ch;
+/* все количества обнулены — это новая площадка, старые отметки не нужны */
+function forgetIfEmpty() { if (!patch.length && aux.order.length) { aux.order = []; save(); } }
 function syncProgress() {
   const rows = new Map(patch.map(p => [rowKey(p), p]));
   const picked = new Set(aux.order.filter(k => rows.has(k)));
@@ -841,13 +845,8 @@ function syncProgress() {
     prog[p.fid] = (d === p.i - 1 && picked.has(rowKey(p))) ? p.i : d;
   }
   progress = prog;
-  const seen = new Set();
-  aux.order = aux.order.filter(k => {
-    const p = rows.get(k);
-    if (!p || p.i > prog[p.fid] || seen.has(k)) return false;
-    seen.add(k); return true;
-  });
-  history = aux.order.map(k => rows.get(k));
+  aux.order = [...new Set(aux.order)];
+  history = aux.order.map(k => rows.get(k)).filter(p => p && p.i <= prog[p.fid]);
 }
 const allDone = () => patch.length > 0 && patch.every(p => p.i <= (progress[p.fid] || 0));
 
@@ -1003,9 +1002,9 @@ function pick(fid) {
   const d = progress[fid] || 0;
   const p = patch.find(r => r.fid === fid && r.i === d + 1);
   if (!p) return;
-  aux.order.unshift(rowKey(p));
-  history.unshift(p);
-  progress[fid] = d + 1;
+  // у прибора один адрес: новая отметка заменяет прежнюю
+  aux.order = [rowKey(p), ...aux.order.filter(k => !k.startsWith(unitKey(p)))];
+  syncProgress();
   save();
   renderAddr(); updateFabs();
   haptic(allDone() ? 'success' : 'medium');
@@ -1016,9 +1015,9 @@ function pickNext() {
 }
 function undo() {
   if (!history.length) return;
-  const last = history.shift();
-  aux.order.shift();
-  progress[last.fid] = Math.max(0, (progress[last.fid] || 1) - 1);
+  const last = rowKey(history[0]);
+  aux.order = aux.order.filter(k => k !== last);
+  syncProgress();
   haptic('select');
   save();
   renderAddr(); updateFabs();
@@ -1275,7 +1274,7 @@ function deleteFixture() {
   }
   const idx = state.fixtures.findIndex(f => f.id === editingId);
   if (idx < 0) return;
-  const removed = state.fixtures[idx];
+  const removed = state.fixtures[idx], snapOrder = aux.order.slice();
   state.fixtures.splice(idx, 1);
   editingId = null;
   closeLayer('edit');
@@ -1283,6 +1282,7 @@ function deleteFixture() {
   recompute();
   showToast('Прибор удалён', 'Отменить', () => {
     state.fixtures.splice(Math.min(idx, state.fixtures.length), 0, removed);
+    aux.order = snapOrder;
     renderList();
     recompute();
   });
@@ -1440,7 +1440,7 @@ const fromB64 = b => { b = b.replace(/-/g, '+').replace(/_/g, '/'); while (b.len
 function exportCode() {
   return 'DMX1:' + toB64(JSON.stringify({
     v: 1, n: curProf().name,
-    f: state.fixtures.map(f => [f.cat, f.name, f.w, f.modes]),
+    f: state.fixtures.map(f => f.mode === f.modes[0] ? [f.cat, f.name, f.w, f.modes] : [f.cat, f.name, f.w, f.modes, f.mode]),
     s: [state.settings.startUni, state.settings.startAddr],
     o: state.settings.catOrder, nu: state.settings.newUni
   }));
@@ -1455,7 +1455,7 @@ function parseAny(raw) {
     const st = Array.isArray(p.s) ? p.s : [];
     return {
       name: String(p.n || '').slice(0, 24),
-      fixtures: p.f.map(a => Array.isArray(a) ? sanitizeFixture({ cat: a[0], name: a[1], w: a[2], modes: a[3] }) : null).filter(Boolean).slice(0, MAX_FIXTURES),
+      fixtures: p.f.map(a => Array.isArray(a) ? sanitizeFixture({ cat: a[0], name: a[1], w: a[2], modes: a[3], mode: a[4] }) : null).filter(Boolean).slice(0, MAX_FIXTURES),
       settings: mkSettings({ startUni: st[0], startAddr: st[1], catOrder: p.o, newUni: p.nu })
     };
   }
@@ -1495,14 +1495,16 @@ function readBackup() {
 }
 function importBackup() {            // заменить текущий профиль (с отменой)
   const s2 = readBackup(); if (!s2) return;
-  const prev = JSON.stringify(state);
+  const prev = JSON.stringify(state), snapOrder = aux.order.slice();
   state = { fixtures: s2.fixtures, settings: s2.settings };
+  aux.order = [];
   closeLayer('backup');
   renderList();
   recompute(true);
   haptic('success');
   showToast('Загружено приборов: ' + s2.fixtures.length, 'Отменить', () => {
     state = parseState(prev);
+    aux.order = snapOrder;
     renderList();
     recompute(true);
   });
@@ -1550,7 +1552,7 @@ function resetLib() {
     haptic('warning');
     return;
   }
-  const prev = JSON.stringify(state);
+  const prev = JSON.stringify(state), snapOrder = aux.order.slice();
   state = { fixtures: defaultFixtures(), settings: mkSettings() };
   aux.order = [];
   closeLayer('settings');
@@ -1558,6 +1560,7 @@ function resetLib() {
   recompute(true);
   showToast('Библиотека сброшена', 'Отменить', () => {
     state = parseState(prev);
+    aux.order = snapOrder;
     renderList();
     recompute(true);
   });
@@ -1576,6 +1579,7 @@ function stepQty(id, d) {
   const next = clamp(f.qty + d, 0, MAX_QTY);
   if (next === f.qty) return false;
   setQty(f, next, document.querySelector(`.qty-input[data-id="${id}"]`));
+  forgetIfEmpty();
   haptic('select');
   return true;
 }
@@ -1688,7 +1692,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.classList.contains('qty-input')) { const f = find(t.dataset.id); if (f) t.value = f.qty; }
+  if (t.classList.contains('qty-input')) { const f = find(t.dataset.id); if (f) t.value = f.qty; forgetIfEmpty(); }
   else if (t.classList.contains('mode-select')) {
     const f = find(t.dataset.id); if (!f) return;
     const m = toInt(t.value);
