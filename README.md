@@ -1,46 +1,48 @@
 ![DMX Master](docs/banner.svg)
 
-### [Открыть приложение](https://agressiveruiner.github.io/)
+### [Open the app](https://agressiveruiner.github.io/)
 
-Помощник художника по свету. Укажите, сколько каких приборов на площадке, и приложение само разложит их по DMX-адресам, посчитает нагрузку и проведёт по адресации прибор за прибором.
+A pocket assistant for lighting technicians. Enter how many of each fixture you have on site, and the app assigns the DMX addresses, works out the power load and walks you through addressing one fixture at a time.
 
-| Приборы | Адресация | Нагрузка |
+| Fixtures | Addressing | Power load |
 | :---: | :---: | :---: |
-| ![Список приборов с количеством](docs/main.png) | ![Крупный DMX-адрес и кнопка следующего прибора](docs/address.png) | ![Мощность и токи по трём фазам](docs/power.png) |
+| ![Fixture list with quantities](docs/main.png) | ![Large DMX address and a button for the next fixture](docs/address.png) | ![Total power and current on three phases](docs/power.png) |
 
-## Возможности
+The app interface is in Russian.
 
-- **Автоматический патч.** Адреса идут подряд, прибор никогда не делится между двумя Universe.
-- **Адресация на площадке.** Крупный адрес на экране, положение DIP-переключателей, прогресс и отмена последнего шага.
-- **Закрепление адресов.** Уже адресованные приборы не сдвигаются, когда на площадке что-то добавили или убрали.
-- **Нагрузка по фазам.** Мощность, ток на L1, L2 и L3, подсказка по разъёмам CEE.
-- **Своя библиотека.** Приборы, мощности и режимы каналов можно менять и добавлять.
-- **Профили.** До 12 наборов для разных площадок. Профиль передаётся кодом или QR.
-- **Патч-лист.** Экспорт в CSV и печать.
-- **Работа без интернета.** После первого открытия приложение запускается и офлайн.
+## Features
 
-> Нагрузка считается по 230 В, без учёта cos φ и пусковых токов. Это ориентир, а не замена расчёту электрика.
+- **Automatic patch.** Addresses run in sequence, and a fixture is never split across two universes.
+- **On-site addressing.** A large address on screen, DIP switch positions, progress and undo for the last step.
+- **Locked addresses.** Fixtures you have already addressed stay put when others are added or removed.
+- **Load per phase.** Power, current on L1, L2 and L3, and how many CEE connectors you need.
+- **Your own library.** Add and edit fixtures, wattages and channel modes.
+- **Profiles.** Up to 12 sets for different venues, shared by code or QR.
+- **Patch sheet.** CSV export and printing.
+- **Works offline.** After the first visit the app starts without a connection.
 
-## Как пользоваться
+> The load is calculated at 230 V and ignores power factor and inrush current. Treat it as an estimate, not a replacement for an electrician's calculation.
 
-1. Откройте [agressiveruiner.github.io](https://agressiveruiner.github.io/) и добавьте страницу на главный экран телефона.
-2. Кнопками «+» и «−» укажите количество приборов.
-3. **ADDR** покажет адреса по очереди, **POWER** покажет нагрузку.
+## Getting started
 
-Начальный Universe, адрес и порядок патча меняются в настройках. Данные хранятся на устройстве, а внутри Telegram могут синхронизироваться через его облако.
+1. Open [agressiveruiner.github.io](https://agressiveruiner.github.io/) and add the page to your phone's home screen.
+2. Set the fixture quantities with "+" and "−".
+3. **ADDR** steps through the addresses, **POWER** shows the load.
 
-## Устройство проекта
+The starting universe, starting address and patch order are in the settings. Data stays on your device; inside Telegram it can sync through Telegram's cloud.
 
-Обычный HTML, CSS и JavaScript, без сборки и установки зависимостей.
+## Project layout
 
-| Файл | Назначение |
+Plain HTML, CSS and JavaScript, with no build step and no dependencies to install.
+
+| File | Purpose |
 | --- | --- |
-| `index.html` | всё приложение |
-| `sw.js` | работа без интернета |
-| `manifest.webmanifest` | установка на главный экран |
-| `qrcode.js` | генератор QR-кодов, автор Kazuhiko Arase, лицензия MIT |
-| `tests/` | автотесты в браузере (Playwright), для работы приложения не нужны |
+| `index.html` | the whole app |
+| `sw.js` | offline support |
+| `manifest.webmanifest` | home screen installation |
+| `qrcode.js` | QR code generator by Kazuhiko Arase, MIT license |
+| `tests/` | browser tests (Playwright), not needed to run the app |
 
-Локальный запуск: `python -m http.server`, затем откройте `http://localhost:8000`.
+Run locally: `python -m http.server`, then open `http://localhost:8000`.
 
-Тесты: `npm install`, `npx playwright install chromium`, затем `npm test`.
+Run the tests: `npm install`, `npx playwright install chromium`, then `npm test`.
