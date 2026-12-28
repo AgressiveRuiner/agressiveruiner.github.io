@@ -135,7 +135,7 @@ test.describe('закрепление адресов', () => {
     const u = +l.previousElementSibling.previousElementSibling.children[0].textContent.match(/Universe (\d+)/)[1];
     return [...l.querySelectorAll('.prow')].map(r => {
       const t = r.children[0].textContent, [, a, end] = r.children[1].textContent.match(/(\d+)–(\d+)/);
-      return { name: t.replace('🔒', '').trim(), at: u + ':' + a, u, a: +a, end: +end, locked: t.includes('🔒') };
+      return { name: t.trim(), at: u + ':' + a, u, a: +a, end: +end, locked: !!r.querySelector('.lk') };
     });
   }));
   const at = async p => Object.fromEntries((await rows(p)).map(r => [r.name, r.at]));

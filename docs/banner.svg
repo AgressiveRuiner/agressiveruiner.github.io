@@ -1,15 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="DMX Master: lighting patch, addresses and power load on your phone">
-  <rect width="1200" height="320" rx="20" fill="#007AFF"/>
-  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#fff">
-    <text x="72" y="150" font-size="84" font-weight="700">DMX Master</text>
-    <text x="75" y="206" font-size="28" fill="#dcecff">Lighting patch, addresses and power load on your phone</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="DMX Master: lighting patch, addresses and power load on your phone. Made by AgressiveRuiner">
+  <rect width="1200" height="320" rx="24" fill="#191919"/>
+  <g font-family="Onest, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="72" y="142" font-size="78" font-weight="600" fill="#EFEFEF">DMX Master</text>
+    <text x="75" y="196" font-size="27" fill="#9C9C9C">Lighting patch, addresses and power load on your phone</text>
+    <text x="75" y="248" font-size="22" fill="#D97757">Made by AgressiveRuiner</text>
   </g>
-  <g fill="#0047A0">
-    <rect x="850" y="70" width="50" height="180"/><rect x="920" y="70" width="50" height="180"/>
-    <rect x="990" y="70" width="50" height="180"/><rect x="1060" y="70" width="50" height="180"/>
+  <g fill="#404040">
+    <rect x="850" y="66" width="54" height="188" rx="14"/><rect x="920" y="66" width="54" height="188" rx="14"/>
+    <rect x="990" y="66" width="54" height="188" rx="14"/><rect x="1060" y="66" width="54" height="188" rx="14"/>
   </g>
-  <g fill="#fff">
-    <rect x="857" y="77" width="36" height="76"/><rect x="927" y="167" width="36" height="76"/>
-    <rect x="997" y="77" width="36" height="76"/><rect x="1067" y="167" width="36" height="76"/>
-  </g>
+  <g fill="#D97757"><rect x="858" y="74" width="38" height="82" rx="8"/><rect x="998" y="74" width="38" height="82" rx="8"/></g>
+  <g fill="#EFEFEF"><rect x="928" y="164" width="38" height="82" rx="8"/><rect x="1068" y="164" width="38" height="82" rx="8"/></g>
 </svg>

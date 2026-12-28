@@ -39,6 +39,7 @@ Plain HTML, CSS and JavaScript, with no build step and no dependencies to instal
 | --- | --- |
 | `index.html` | the whole app |
 | `sw.js` | offline support |
+| `fonts/` | the Onest typeface, SIL Open Font License |
 | `manifest.webmanifest` | home screen installation |
 | `qrcode.js` | QR code generator by Kazuhiko Arase, MIT license |
 | `tests/` | browser tests (Playwright), not needed to run the app |
@@ -46,3 +47,5 @@ Plain HTML, CSS and JavaScript, with no build step and no dependencies to instal
 Run locally: `python -m http.server`, then open `http://localhost:8000`.
 
 Run the tests: `npm install`, `npx playwright install chromium`, then `npm test`.
+
+Made by [AgressiveRuiner](https://agressiveruiner.github.io/me/).

@@ -1,6 +1,6 @@
 /* Офлайн: сначала сеть (чтобы обновления приходили сразу), без неё или при слабой связи — копия из кэша */
-const CACHE = 'dmxpro-v13';
-const FILES = ['./', 'index.html', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'dmxpro-v14';
+const FILES = ['./', 'index.html', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/onest.woff2'];
 const URLS = FILES.map(f => new URL(f, self.location).href);
 
 self.addEventListener('install', e => {
